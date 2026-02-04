@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Floor Rubber Flap - 3D Interactive View</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        /* Controls */
+        .controls-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .controls-row {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        .btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
+        }
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.6);
+        }
+        .btn:active {
+            transform: translateY(0);
+        }
+        .btn-animate {
+            background: #27ae60;
+        }
+        .btn-animate:hover {
+            background: #229954;
+        }
+        .btn-reset {
+            background: #95a5a6;
+        }
+        .btn-reset:hover {
+            background: #7f8c8d;
+        }
+        
+        .status {
+            text-align: center;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #2c3e50;
+            padding: 12px;
+            background: #f1c40f;
+            border-radius: 6px;
+        }
+        
+        /* 3D Scene Container */
+        .scene-container {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            perspective: 1200px;
+            margin-bottom: 20px;
+            min-height: 600px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        
+        /* Joystick at bottom left */
+        .joystick-container {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            z-index: 100;
+        }
+        .joystick-label {
+            font-size: 0.85em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        .joystick {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #ecf0f1 0%, #bdc3c7 100%);
+            border-radius: 50%;
+            border: 4px solid #34495e;
+            box-shadow: inset 0 4px 12px rgba(0,0,0,0.3), 0 4px 15px rgba(0,0,0,0.3);
+            cursor: pointer;
+            user-select: none;
+        }
+        .joystick::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80%;
+            height: 80%;
+            border: 2px dashed #7f8c8d;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0.4;
+        }
+        .joystick-knob {
+            position: absolute;
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            border: 3px solid #2c3e50;
+            cursor: grab;
+            transition: all 0.1s ease;
+        }
+        .joystick-knob:active {
+            cursor: grabbing;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+            transform: translate(-50%, -50%) scale(0.95);
+        }
+        .joystick-knob::before {
+            content: '⊕';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 1.3em;
+            font-weight: bold;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        .scene {
+            width: 400px;
+            height: 500px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s ease;
+        }
+        
+        /* Cage Structure in 3D */
+        .cage-3d {
+            transform-style: preserve-3d;
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* Upper Mesh Cage */
+        .upper-cage-3d {
+            position: absolute;
+            width: 300px;
+            height: 250px;
+            top: 0;
+            left: 50px;
+            transform-style: preserve-3d;
+        }
+        
+        /* Cage faces */
+        .cage-face {
+            position: absolute;
+            border: 3px solid #2c3e50;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 15px,
+                rgba(44, 62, 80, 0.3) 15px,
+                rgba(44, 62, 80, 0.3) 17px
+            ),
+            repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 15px,
+                rgba(44, 62, 80, 0.3) 15px,
+                rgba(44, 62, 80, 0.3) 17px
+            );
+            background-color: rgba(232, 244, 248, 0.2);
+        }
+        
+        .front-face {
+            width: 300px;
+            height: 250px;
+            transform: translateZ(150px);
+        }
+        .back-face {
+            width: 300px;
+            height: 250px;
+            transform: translateZ(-150px) rotateY(180deg);
+        }
+        .left-face {
+            width: 300px;
+            height: 250px;
+            transform: rotateY(-90deg) translateZ(-150px);
+        }
+        .right-face {
+            width: 300px;
+            height: 250px;
+            transform: rotateY(90deg) translateZ(-150px);
+        }
+        .top-face {
+            width: 300px;
+            height: 300px;
+            transform: rotateX(90deg) translateZ(250px);
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 15px,
+                rgba(44, 62, 80, 0.4) 15px,
+                rgba(44, 62, 80, 0.4) 17px
+            ),
+            repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 15px,
+                rgba(44, 62, 80, 0.4) 15px,
+                rgba(44, 62, 80, 0.4) 17px
+            );
+            background-color: rgba(232, 244, 248, 0.3);
+        }
+        
+        /* Floor with Opening */
+        .floor-3d {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            top: 250px;
+            left: 50px;
+            transform: rotateX(-90deg);
+            transform-style: preserve-3d;
+            background: #8b7355;
+            border: 3px solid #654321;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.3);
+        }
+        
+        /* Floor Opening */
+        .floor-opening {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: transparent;
+            border: 4px dashed #dc3545;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+        
+        /* Rubber Flap */
+        .rubber-flap-3d {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%);
+            border: 3px solid #000;
+            border-radius: 5px;
+            transform-origin: top center;
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+        
+        .rubber-flap-3d::before {
+            content: 'RUBBER FLAP\A3-5mm Thick';
+            white-space: pre;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: rgba(255,255,255,0.6);
+            font-size: 0.75em;
+            font-weight: bold;
+            text-align: center;
+            line-height: 1.4;
+        }
+        
+        .rubber-flap-3d.open {
+            transform: translate(-50%, -50%) rotateX(-90deg);
+        }
+        
+        /* Hinge */
+        .hinge-3d {
+            position: absolute;
+            width: 130px;
+            height: 8px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -60px);
+            background: #e74c3c;
+            border-radius: 4px;
+            z-index: 15;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+        }
+        
+        .hinge-3d::after {
+            content: '🔴 HINGE ATTACHMENT';
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.65em;
+            font-weight: bold;
+            color: #e74c3c;
+            white-space: nowrap;
+            background: white;
+            padding: 3px 8px;
+            border-radius: 3px;
+        }
+        
+        /* Lower CO2 Chamber */
+        .lower-chamber-3d {
+            position: absolute;
+            width: 300px;
+            height: 150px;
+            top: 350px;
+            left: 50px;
+            transform-style: preserve-3d;
+        }
+        
+        .chamber-face {
+            position: absolute;
+            background: linear-gradient(180deg, rgba(255, 232, 232, 0.8) 0%, rgba(255, 204, 204, 0.9) 100%);
+            border: 3px solid #dc3545;
+        }
+        
+        .chamber-front {
+            width: 300px;
+            height: 150px;
+            transform: translateZ(150px);
+        }
+        .chamber-back {
+            width: 300px;
+            height: 150px;
+            transform: translateZ(-150px) rotateY(180deg);
+        }
+        .chamber-left {
+            width: 300px;
+            height: 150px;
+            transform: rotateY(-90deg) translateZ(-150px);
+        }
+        .chamber-right {
+            width: 300px;
+            height: 150px;
+            transform: rotateY(90deg) translateZ(-150px);
+        }
+        .chamber-bottom {
+            width: 300px;
+            height: 300px;
+            transform: rotateX(-90deg) translateZ(150px);
+            background: linear-gradient(135deg, rgba(255, 204, 204, 0.9) 0%, rgba(255, 232, 232, 0.8) 100%);
+        }
+        
+        /* Label on chamber */
+        .chamber-label-3d {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(220, 53, 69, 0.9);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        /* Toad in 3D */
+        .toad-3d {
+            position: absolute;
+            width: 60px;
+            height: 50px;
+            top: 150px;
+            left: 170px;
+            background: linear-gradient(135deg, #5a7c3e 0%, #4a6632 100%);
+            border-radius: 50% 50% 45% 45%;
+            border: 3px solid #3d5229;
+            z-index: 20;
+            transition: all 0.6s ease;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            transform: translateZ(150px);
+        }
+        
+        .toad-3d::before {
+            content: '🐸';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2em;
+        }
+        
+        .toad-3d.on-flap {
+            top: 200px;
+        }
+        
+        .toad-3d.falling {
+            top: 420px;
+            opacity: 0.2;
+            transform: translateZ(0px);
+        }
+        
+        /* Direction Arrows */
+        .arrow-indicator {
+            position: absolute;
+            font-size: 3em;
+            z-index: 25;
+            opacity: 0;
+            transition: opacity 0.3s;
+            transform: translateZ(200px);
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+        }
+        .arrow-indicator.show {
+            opacity: 1;
+            animation: pulse 0.8s infinite;
+        }
+        .arrow-down-3d {
+            top: 280px;
+            left: 190px;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: translateZ(200px) scale(1); }
+            50% { transform: translateZ(200px) scale(1.2); }
+        }
+        
+        /* Info Panel */
+        .info-panel {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .info-panel h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        .info-item {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 4px solid #3498db;
+        }
+        .info-item strong {
+            color: #2c3e50;
+            display: block;
+            margin-bottom: 5px;
+        }
+        .info-item p {
+            color: #555;
+            line-height: 1.6;
+            margin: 0;
+        }
+        
+        /* Labels on scene */
+        .label-3d {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.95);
+            color: #2c3e50;
+            padding: 6px 12px;
+            border-radius: 5px;
+            font-size: 0.8em;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 30;
+        }
+        .label-mesh {
+            top: 30px;
+            left: 70px;
+        }
+        .label-chamber {
+            bottom: 50px;
+            right: 70px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚪 Floor Rubber Flap - 3D View</h1>
+            <p class="subtitle">Chamber Entry Door (Between Mesh Cage & CO₂ Chamber)</p>
+        </header>
+        
+        <div class="controls-panel">
+            <div class="controls-row">
+                <button class="btn btn-animate" onclick="startAnimation()">▶ Play Animation</button>
+                <button class="btn" onclick="resetView()">🎯 Reset View</button>
+                <button class="btn btn-reset" onclick="resetAll()">🔄 Reset All</button>
+            </div>
+            <div class="status" id="status">🕹️ Use joystick (bottom left) to rotate • Click Play Animation!</div>
+        </div>
+        
+        <div class="scene-container">
+            <!-- Joystick positioned at bottom left -->
+            <div class="joystick-container">
+                <div class="joystick-label">🕹️ Drag to Rotate</div>
+                <div class="joystick" id="joystick">
+                    <div class="joystick-knob" id="joystickKnob"></div>
+                </div>
+            </div>
+            
+            <div class="scene" id="scene">
+                <div class="cage-3d">
+                    <!-- Labels -->
+                    <div class="label-3d label-mesh">Wire Mesh Cage (Upper 50cm)</div>
+                    <div class="label-3d label-chamber">CO₂ Chamber (Lower 20cm)</div>
+                    
+                    <!-- Upper Mesh Cage -->
+                    <div class="upper-cage-3d">
+                        <div class="cage-face front-face"></div>
+                        <div class="cage-face back-face"></div>
+                        <div class="cage-face left-face"></div>
+                        <div class="cage-face right-face"></div>
+                        <div class="cage-face top-face"></div>
+                    </div>
+                    
+                    <!-- Floor with Opening -->
+                    <div class="floor-3d">
+                        <div class="floor-opening"></div>
+                        <div class="hinge-3d"></div>
+                        <div class="rubber-flap-3d" id="flap"></div>
+                    </div>
+                    
+                    <!-- Toad -->
+                    <div class="toad-3d" id="toad"></div>
+                    
+                    <!-- Arrow -->
+                    <div class="arrow-indicator arrow-down-3d" id="arrow">⬇</div>
+                    
+                    <!-- Lower CO2 Chamber -->
+                    <div class="lower-chamber-3d">
+                        <div class="chamber-face chamber-front">
+                            <div class="chamber-label-3d">CO₂ EUTHANIZATION CHAMBER</div>
+                        </div>
+                        <div class="chamber-face chamber-back"></div>
+                        <div class="chamber-face chamber-left"></div>
+                        <div class="chamber-face chamber-right"></div>
+                        <div class="chamber-face chamber-bottom"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <h2>📌 Key Points - Floor Chamber Entry Door</h2>
+            
+            <div class="info-item">
+                <strong>🎯 Purpose:</strong>
+                <p>This is the FLOOR DOOR between the upper wire mesh cage and lower CO₂ chamber. This is NOT the one-way mesh gate (which is on the front of the cage at ground level for toads to enter).</p>
+            </div>
+            
+            <div class="info-item">
+                <strong>📍 Location:</strong>
+                <p>Mounted horizontally on the floor that separates the upper cage (50cm) from lower chamber (20cm). The rubber flap sits in a 15×15cm opening in this floor.</p>
+            </div>
+            
+            <div class="info-item">
+                <strong>🔧 How It Works:</strong>
+                <p>When toad walks onto the rubber flap, their weight (150-400g) pushes the flexible rubber down. The flap bends on its hinge, opening the hole. Toad falls into CO₂ chamber below. Once weight is gone, rubber springs back to flat position.</p>
+            </div>
+            
+            <div class="info-item">
+                <strong>💰 Cost & Materials:</strong>
+                <p>Heavy-duty rubber floor mat (3-5mm thick): $3-6. One edge screwed to floor as hinge. Takes 10 minutes to install. No springs, no power, no moving parts to break.</p>
+            </div>
+            
+            <div class="info-item">
+                <strong>🔒 Escape Prevention:</strong>
+                <p>Toads can't push back up through flexible rubber - it just bends upward then falls back down. Acts as a one-way valve. No rigid surface to climb or push through.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const scene = document.getElementById('scene');
+        const toad = document.getElementById('toad');
+        const flap = document.getElementById('flap');
+        const arrow = document.getElementById('arrow');
+        const status = document.getElementById('status');
+        const joystick = document.getElementById('joystick');
+        const joystickKnob = document.getElementById('joystickKnob');
+        
+        let rotationX = -20;
+        let rotationY = 25;
+        let animating = false;
+        
+        // Joystick variables
+        let isDraggingJoystick = false;
+        let joystickCenterX = 0;
+        let joystickCenterY = 0;
+        const joystickMaxDistance = 37; // Max distance from center (half of joystick radius minus knob radius)
+        
+        function updateScene() {
+            scene.style.transform = `rotateX(${rotationX}deg) rotateY(${rotationY}deg)`;
+        }
+        
+        function getJoystickCenter() {
+            const rect = joystick.getBoundingClientRect();
+            joystickCenterX = rect.left + rect.width / 2;
+            joystickCenterY = rect.top + rect.height / 2;
+        }
+        
+        // Initialize joystick center
+        getJoystickCenter();
+        window.addEventListener('resize', getJoystickCenter);
+        
+        // Joystick drag start
+        joystickKnob.addEventListener('mousedown', (e) => {
+            isDraggingJoystick = true;
+            getJoystickCenter();
+            e.preventDefault();
+            e.stopPropagation();
+        });
+        
+        // Joystick drag
+        document.addEventListener('mousemove', (e) => {
+            if (!isDraggingJoystick) return;
+            
+            let deltaX = e.clientX - joystickCenterX;
+            let deltaY = e.clientY - joystickCenterY;
+            
+            // Calculate distance
+            let distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+            
+            // Limit movement within circle
+            if (distance > joystickMaxDistance) {
+                let angle = Math.atan2(deltaY, deltaX);
+                deltaX = Math.cos(angle) * joystickMaxDistance;
+                deltaY = Math.sin(angle) * joystickMaxDistance;
+            }
+            
+            // Move knob
+            joystickKnob.style.transform = `translate(calc(-50% + ${deltaX}px), calc(-50% + ${deltaY}px))`;
+            
+            // Update 3D rotation
+            rotationY = 25 + (deltaX / joystickMaxDistance) * 70;
+            rotationX = -20 - (deltaY / joystickMaxDistance) * 70;
+            
+            updateScene();
+        });
+        
+        // Joystick drag end
+        document.addEventListener('mouseup', () => {
+            if (isDraggingJoystick) {
+                isDraggingJoystick = false;
+                joystickKnob.style.transition = 'transform 0.3s ease';
+                joystickKnob.style.transform = 'translate(-50%, -50%)';
+                setTimeout(() => {
+                    joystickKnob.style.transition = 'all 0.1s ease';
+                }, 300);
+            }
+        });
+        
+        function resetView() {
+            rotationX = -20;
+            rotationY = 25;
+            updateScene();
+            joystickKnob.style.transition = 'transform 0.3s ease';
+            joystickKnob.style.transform = 'translate(-50%, -50%)';
+            setTimeout(() => {
+                joystickKnob.style.transition = 'all 0.1s ease';
+            }, 300);
+        }
+        
+        function updateStatus(text) {
+            status.textContent = text;
+        }
+        
+        async function startAnimation() {
+            if (animating) return;
+            animating = true;
+            
+            resetAll();
+            await sleep(500);
+            
+            // Step 1
+            updateStatus('Step 1: Toad walks onto the rubber flap on the floor...');
+            await sleep(1500);
+            toad.classList.add('on-flap');
+            await sleep(1000);
+            
+            // Step 2
+            updateStatus('Step 2: Toad\'s weight pushes the rubber flap down, opening the hole...');
+            await sleep(1000);
+            flap.classList.add('open');
+            await sleep(800);
+            
+            // Step 3
+            updateStatus('Step 3: Toad falls through the floor into CO₂ chamber below! 💨');
+            arrow.classList.add('show');
+            await sleep(300);
+            toad.classList.add('falling');
+            await sleep(1200);
+            arrow.classList.remove('show');
+            
+            // Step 4
+            updateStatus('Step 4: Rubber flap springs back up automatically - chamber sealed! 🔒');
+            await sleep(800);
+            flap.classList.remove('open');
+        
+        function resetAll() {
+            toad.classList.remove('on-flap', 'falling');
+            flap.classList.remove('open');
+            arrow.classList.remove('show');
+            updateStatus('🕹️ Use joystick (bottom left) to rotate • Click Play Animation!');
+            resetView(
+        function resetAll() {
+            toad.classList.remove('on-flap', 'falling');
+            flap.classList.remove('open');
+            arrow.classList.remove('show');
+            updateStatus('Ready - Rotate to explore, then click Play Animation!');
+            animating = false;
+        }
+        
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+        
+        // Initialize
+        updateScene();
+    </script>
+</body>
+</html>

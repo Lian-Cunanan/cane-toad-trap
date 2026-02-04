@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rubber Flap Door Mechanism - How It Works</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        .demo-area {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 40px;
+            margin-bottom: 30px;
+            position: relative;
+            min-height: 500px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .cage-structure {
+            position: relative;
+            width: 300px;
+            height: 400px;
+        }
+        
+        /* Upper Mesh Cage */
+        .upper-cage {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 250px;
+            border: 3px solid #2c3e50;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 10px,
+                #2c3e50 10px,
+                #2c3e50 11px
+            ),
+            repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 10px,
+                #2c3e50 10px,
+                #2c3e50 11px
+            );
+            background-color: rgba(232, 244, 248, 0.3);
+            border-radius: 5px 5px 0 0;
+        }
+        .mesh-label {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(255,255,255,0.9);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        /* Floor with Hole */
+        .floor {
+            position: absolute;
+            top: 250px;
+            left: 0;
+            width: 100%;
+            height: 30px;
+            background: #8b7355;
+            border: 2px solid #654321;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .floor-hole {
+            width: 100px;
+            height: 100px;
+            position: absolute;
+            top: -35px;
+            background: transparent;
+            border: 3px dashed #dc3545;
+            border-radius: 5px;
+            z-index: 5;
+        }
+        .hole-label {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #dc3545;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.75em;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        
+        /* Rubber Flap */
+        .rubber-flap {
+            position: absolute;
+            top: 215px;
+            left: 100px;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(180deg, #1a1a1a 0%, #2d2d2d 100%);
+            border: 2px solid #000;
+            border-radius: 3px;
+            transform-origin: top center;
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 10;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        .rubber-flap.open {
+            transform: rotateX(90deg);
+        }
+        .rubber-flap::before {
+            content: 'RUBBER';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #666;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        
+        /* Hinge indicator */
+        .hinge {
+            position: absolute;
+            top: 215px;
+            left: 90px;
+            width: 120px;
+            height: 6px;
+            background: #ff6b6b;
+            border-radius: 3px;
+            z-index: 15;
+        }
+        .hinge::before {
+            content: '📌 HINGE';
+            position: absolute;
+            top: -20px;
+            left: 0;
+            font-size: 0.7em;
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+        
+        /* Lower CO2 Chamber */
+        .lower-chamber {
+            position: absolute;
+            top: 280px;
+            left: 0;
+            width: 100%;
+            height: 120px;
+            background: linear-gradient(180deg, #ffe8e8 0%, #ffcccc 100%);
+            border: 3px solid #dc3545;
+            border-radius: 0 0 5px 5px;
+        }
+        .chamber-label {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(220, 53, 69, 0.9);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+        
+        /* Toad */
+        .toad {
+            position: absolute;
+            top: 180px;
+            left: 125px;
+            width: 50px;
+            height: 40px;
+            background: #5a7c3e;
+            border-radius: 50% 50% 45% 45%;
+            z-index: 20;
+            transition: all 0.6s ease;
+            border: 2px solid #3d5229;
+        }
+        .toad.on-flap {
+            top: 210px;
+        }
+        .toad.falling {
+            top: 350px;
+            opacity: 0.3;
+        }
+        .toad::before {
+            content: '🐸';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5em;
+        }
+        
+        /* Control Buttons */
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        .btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        .btn:active {
+            transform: translateY(0);
+        }
+        .btn-reset {
+            background: #95a5a6;
+        }
+        .btn-reset:hover {
+            background: #7f8c8d;
+        }
+        
+        /* Steps Explanation */
+        .steps {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            border: 2px solid #e0e0e0;
+        }
+        .steps h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        .step-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .step-number {
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        .step-content h3 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-size: 1.1em;
+        }
+        .step-content p {
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        /* Status Display */
+        .status {
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+            padding: 15px;
+            background: #e7f0ff;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        /* Arrows showing movement */
+        .arrow {
+            position: absolute;
+            font-size: 2em;
+            z-index: 25;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .arrow.show {
+            opacity: 1;
+            animation: bounce 0.6s infinite;
+        }
+        .arrow-down {
+            top: 260px;
+            left: 135px;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(10px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚪 Rubber Flap Door Mechanism</h1>
+        <p class="subtitle">Interactive Demo - See How It Opens & Closes</p>
+        
+        <div class="status" id="status">Ready - Click "Start Animation" to see how it works!</div>
+        
+        <div class="controls">
+            <button class="btn" onclick="startAnimation()">▶ Start Animation</button>
+            <button class="btn btn-reset" onclick="reset()">🔄 Reset</button>
+        </div>
+        
+        <div class="demo-area">
+            <div class="cage-structure">
+                <!-- Upper Mesh Cage -->
+                <div class="upper-cage">
+                    <div class="mesh-label">Wire Mesh Cage (50cm high)</div>
+                </div>
+                
+                <!-- Floor with hole -->
+                <div class="floor">
+                    <div class="floor-hole">
+                        <div class="hole-label">15×15cm Opening</div>
+                    </div>
+                </div>
+                
+                <!-- Hinge -->
+                <div class="hinge"></div>
+                
+                <!-- Rubber Flap -->
+                <div class="rubber-flap" id="flap"></div>
+                
+                <!-- Toad -->
+                <div class="toad" id="toad"></div>
+                
+                <!-- Arrow indicator -->
+                <div class="arrow arrow-down" id="arrow">⬇</div>
+                
+                <!-- Lower CO2 Chamber -->
+                <div class="lower-chamber">
+                    <div class="chamber-label">CO₂ Chamber (20cm high)</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="steps">
+            <h2>📋 How the Rubber Flap Works</h2>
+            
+            <div class="step-item">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h3>Closed Position (Default)</h3>
+                    <p>The rubber flap naturally lies flat over the floor opening. One edge is screwed to the floor like a hinge. The rubber's stiffness (3-5mm thick) keeps it covering the hole completely.</p>
+                </div>
+            </div>
+            
+            <div class="step-item">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h3>Toad Steps On Flap</h3>
+                    <p>When a cane toad (150-400g) walks onto the rubber flap, their weight pushes down on the flexible rubber. The flap starts to bend downward into the chamber below.</p>
+                </div>
+            </div>
+            
+            <div class="step-item">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h3>Flap Opens & Toad Falls</h3>
+                    <p>The rubber bends all the way down, creating an opening. The toad falls through the hole into the CO₂ chamber below. The hinged edge stays attached to the floor.</p>
+                </div>
+            </div>
+            
+            <div class="step-item">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h3>Automatic Closing</h3>
+                    <p>Once the toad's weight is gone, the rubber's natural elasticity makes it spring back up to the flat position. It returns to covering the opening in 1-2 seconds. No power or springs needed!</p>
+                </div>
+            </div>
+            
+            <div class="step-item">
+                <div class="step-number">5</div>
+                <div class="step-content">
+                    <h3>Escape Prevention</h3>
+                    <p>If the toad tries to push up from below, the flexible rubber just bends upward slightly then falls back down. There's no rigid surface for them to climb or push through - works like a one-way valve!</p>
+                </div>
+            </div>
+        </div>
+        
+        <div style="background: #fff3cd; padding: 20px; border-radius: 10px; margin-top: 20px; border-left: 5px solid #ffc107;">
+            <h3 style="color: #856404; margin-bottom: 10px;">💡 Material Recommendation</h3>
+            <p style="color: #856404; line-height: 1.6; margin-bottom: 10px;">
+                <strong>Best Material:</strong> Heavy-duty rubber floor mat (anti-fatigue mat) 3-5mm thick<br>
+                <strong>Cost:</strong> $3-6 at hardware store<br>
+                <strong>Why:</strong> Perfect balance of flexibility and stiffness. Thin enough to bend under toad weight, thick enough to spring back closed.
+            </p>
+            <p style="color: #856404; line-height: 1.6;">
+                <strong>Installation:</strong> Cut rubber 2-3cm larger than opening (18×18cm for 15×15cm hole). Attach one edge with 3-4 screws through pre-drilled holes. Done in 10 minutes!
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const toad = document.getElementById('toad');
+        const flap = document.getElementById('flap');
+        const arrow = document.getElementById('arrow');
+        const status = document.getElementById('status');
+        
+        let animating = false;
+        
+        function updateStatus(text) {
+            status.textContent = text;
+        }
+        
+        async function startAnimation() {
+            if (animating) return;
+            animating = true;
+            
+            reset();
+            await sleep(500);
+            
+            // Step 1: Toad moves onto flap
+            updateStatus('Step 1: Toad walks onto the rubber flap...');
+            await sleep(1000);
+            toad.classList.add('on-flap');
+            await sleep(800);
+            
+            // Step 2: Flap opens
+            updateStatus('Step 2: Toad\'s weight pushes the flap down...');
+            await sleep(1000);
+            flap.classList.add('open');
+            await sleep(600);
+            
+            // Step 3: Toad falls
+            updateStatus('Step 3: Toad falls through into CO₂ chamber!');
+            arrow.classList.add('show');
+            await sleep(200);
+            toad.classList.add('falling');
+            await sleep(1000);
+            arrow.classList.remove('show');
+            
+            // Step 4: Flap closes
+            updateStatus('Step 4: Rubber springs back up - flap closes automatically!');
+            await sleep(800);
+            flap.classList.remove('open');
+            await sleep(1000);
+            
+            updateStatus('✅ Complete! The rubber flap is closed and ready for the next toad. Click Reset to try again.');
+            animating = false;
+        }
+        
+        function reset() {
+            toad.classList.remove('on-flap', 'falling');
+            flap.classList.remove('open');
+            arrow.classList.remove('show');
+            toad.style.top = '180px';
+            toad.style.opacity = '1';
+            updateStatus('Ready - Click "Start Animation" to see how it works!');
+            animating = false;
+        }
+        
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+    </script>
+</body>
+</html>

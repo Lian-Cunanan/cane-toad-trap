@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cane Toad Trap Blueprint</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 15px;
+        }
+        h1 {
+            color: #2c3e50;
+            font-size: 2em;
+        }
+        .subtitle {
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .view-btn {
+            flex: 1;
+            padding: 8px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .view-btn:hover {
+            background: #5568d3;
+        }
+        .view-btn.active {
+            background: #f5576c;
+        }
+        .overlay-toggle {
+            width: 100%;
+            padding: 12px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            transition: background 0.3s;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+        .overlay-toggle:hover { background: #059669; }
+        .overlay-toggle.active {
+            background: #dc2626;
+        }
+        .nav-3d-btn {
+            width: 100%;
+            padding: 10px;
+            background: #f39c12;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            transition: background 0.3s;
+            box-shadow: 0 2px 8px rgba(243, 156, 18, 0.3);
+        }
+        .nav-3d-btn:hover { background: #e67e22; }
+        .canvas {
+            background: #fafafa;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 500px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        svg {
+            max-width: 100%;
+            height: auto;
+        }
+        .legend {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .legend-box {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #333;
+            border-radius: 3px;
+        }
+        .materials-section {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .materials-section h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+        .materials-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .material-item {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #dee2e6;
+        }
+        .material-item h3 {
+            color: #667eea;
+            font-size: 1em;
+            margin-bottom: 8px;
+        }
+        .material-item p {
+            color: #6c757d;
+            font-size: 0.9em;
+            line-height: 1.5;
+            margin: 0;
+        }
+        .material-item strong {
+            color: #2c3e50;
+        }
+        @media (max-width: 768px) {
+            .materials-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Cane Toad Trap Blueprint</h1>
+            <p class="subtitle">50cm (W) × 70cm (H) × 80cm (L)</p>
+        </header>
+        
+        <button class="nav-3d-btn" onclick="window.location.href='rubber-flap-3d-joystick.html'">🎮 View 3D Interactive Animation →</button>
+        
+        <button class="overlay-toggle" onclick="toggleOverlay()">
+            <span id="overlay-btn-text">⚡ Show Electronics & Sensors</span>
+        </button>
+        
+        <div class="controls">
+            <button class="view-btn active" onclick="changeView('front')">Front View</button>
+            <button class="view-btn" onclick="changeView('side')">Side View</button>
+            <button class="view-btn" onclick="changeView('top')">Top View</button>
+            <button class="view-btn" onclick="changeView('iso')">3D View</button>
+        </div>
+        
+        <div class="canvas">
+            <svg id="svg" width="600" height="500" viewBox="0 0 600 500"></svg>
+        </div>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-box" style="background: #e8f4f8;"></div>
+                <span>Wire Mesh (50cm)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box" style="background: #ffe8e8;"></div>
+                <span>CO₂ Chamber (20cm)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box" style="background: white;"></div>
+                <span>One-Way Gate</span>
+            </div>
+        </div>
+        
+        <div class="materials-section">
+            <h2>🔧 Cage Construction Materials</h2>
+            <div class="materials-grid">
+                <div class="material-item">
+                    <h3>Wire Mesh Cage (Upper)</h3>
+                    <p><strong>Material:</strong> Galvanized steel wire mesh<br>
+                    <strong>Gauge:</strong> 16-18 AWG (1.2-1.6 mm)<br>
+                    <strong>Mesh Size:</strong> 12.5 mm × 12.5 mm<br>
+                    <strong>Area:</strong> 4.8 m²</p>
+                </div>
+                
+                <div class="material-item">
+                    <h3>Frame Structure</h3>
+                    <p><strong>Material:</strong> Galvanized steel angle<br>
+                    <strong>Size:</strong> 25 mm × 25 mm × 3 mm<br>
+                    <strong>Length:</strong> 6.6 m total<br>
+                    <strong>Fasteners:</strong> Stainless steel screws</p>
+                </div>
+                
+                <div class="material-item">
+                    <h3>CO₂ Chamber (Lower)</h3>
+                    <p><strong>Material:</strong> Polycarbonate (PC)<br>
+                    <strong>Thickness:</strong> 6-8 mm<br>
+                    <strong>Area:</strong> 1.6 m²<br>
+                    <strong>Properties:</strong> Gas-tight, transparent</p>
+                </div>
+                
+                <div class="material-item">
+                    <h3>Gas System</h3>
+                    <p><strong>Inlet Port:</strong> ¼" NPT brass fitting<br>
+                    <strong>Valve:</strong> Ball valve shut-off<br>
+                    <strong>Sealant:</strong> Silicone RTV (CO₂ compatible)<br>
+                    <strong>Gasket:</strong> EPDM rubber 3-5 mm</p>
+                </div>
+                
+                <div class="material-item">
+                    <h3>One-Way Mesh Gate</h3>
+                    <p><strong>Material:</strong> Same wire mesh as cage<br>
+                    <strong>Size:</strong> 20 cm × 20 cm minimum<br>
+                    <strong>Type:</strong> Hinged flap (one direction)<br>
+                    <strong>Location:</strong> Ground level, front face</p>
+                </div>
+                
+                <div class="material-item">
+                    <h3>Drop Opening</h3>
+                    <p><strong>Size:</strong> 15 cm × 15 cm<br>
+                    <strong>Location:</strong> Transition between chambers<br>
+                    <strong>Flap:</strong> Flexible plastic 2 mm<br>
+                    <strong>Function:</strong> Prevents escape from CO₂ chamber</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="materials-section">
+            <h2>🤖 Automated System Components</h2>
+            <div class="materials-grid">
+                <div class="material-item">
+                    <h3>Camera System (CAM 1 & 2)</h3>
+                    <p><strong>CAM 1:</strong> External detection camera<br>
+                    <strong>Function:</strong> Detects approaching cane toads<br>
+                    <strong>CAM 2:</strong> Internal verification camera<br>
+                    <strong>Function:</strong> Confirms species identification</p>
+                </div>
+                
+                <div class="material-item">
+                    <h3>Automated Mesh Gate</h3>
+                    <p><strong>Type:</strong> Motorized vertical sliding gate<br>
+                    <strong>Activation:</strong> Via relay when CAM 1 detects toad<br>
+                    <strong>Size:</strong> 16 cm × 20 cm<br>
+                    <strong>Location:</strong> Front entrance at ground level</p>
+                </div>
+                
+                <div class="material-item">
+                    <h3>Beam Break Sensor</h3>
+                    <p><strong>Type:</strong> Infrared beam sensor<br>
+                    <strong>Location:</strong> Just inside gate entrance<br>
+                    <strong>Function:</strong> Triggers gate closure after toad enters<br>
+                    <strong>Purpose:</strong> Prevents other animals from entering</p>
+                </div>
+                
+                <div class="material-item">
+                    <h3>Rubber Floor Flap</h3>
+                    <p><strong>Material:</strong> Rubber mat 3-5 mm thick<br>
+                    <strong>Type:</strong> Weight-activated drop door<br>
+                    <strong>Activation:</strong> Opens when CAM 2 confirms cane toad<br>
+                    <strong>Function:</strong> Chamber entry, self-closing</p>
+                </div>
+                
+                <div class="material-item">
+                    <h3>CO₂ Gas Canister</h3>
+                    <p><strong>Capacity:</strong> 5 kg CO₂ gas<br>
+                    <strong>Type:</strong> Pressurized canister with valve<br>
+                    <strong>Activation:</strong> After toad enters chamber<br>
+                    <strong>Function:</strong> Humane euthanization</p>
+                </div>
+                
+                <div class="material-item">
+                    <h3>Heat-Sealing Disposal System</h3>
+                    <p><strong>Type:</strong> Impulse heat-sealing mechanism<br>
+                    <strong>Components:</strong> Dual heating arms with press action<br>
+                    <strong>Function:</strong> Seals thermoplastic disposal bag<br>
+                    <strong>Process:</strong> Compress → Heat → Seal → Retract</p>
+                </div>
+            </div>
+            <p style="margin-top: 20px; padding: 15px; background: #fff3cd; border-left: 4px solid #f39c12; border-radius: 5px;">
+                <strong>🎮 Interactive Demo:</strong> Click the "View 3D Interactive Animation" button above to see all these components in action with a step-by-step animated demonstration of the complete automated trapping, detection, euthanization, and disposal process.
+            </p>
+        </div>
+        
+        <div class="detection-section">
+            <h2>🔒 Automated Chamber Entry & Gas Sealing System</h2>
+            <p style="margin-bottom: 20px; color: #495057;">
+                <strong>Challenge:</strong> Need a mechanism that detects cane toads, opens chamber entrance, closes after entry, and ensures gas-tight seal to prevent CO₂ leaks.
+            </p>
+            
+            <div class="option-card recommended">
+                <h3>Option 1: Gravity-Activated Drop Door with Weighted Seal (BEST)</h3>
+                <p><strong>Mechanism:</strong> Toad walks onto mesh floor trigger area → floor tilts/drops → toad falls into chamber → weighted door closes and seals automatically</p>
+                <div class="pros-cons">
+                    <div class="pros">
+                        <h4>✅ Advantages</h4>
+                        <ul>
+                            <li>No electronics or power needed</li>
+                            <li>100% reliable - pure mechanical</li>
+                            <li>Weighted door creates gas-tight seal</li>
+                            <li>Low maintenance, no batteries</li>
+                            <li>Works in all weather conditions</li>
+                            <li>Simple to build and repair</li>
+                        </ul>
+                    </div>
+                    <div class="cons">
+                        <h4>⚠️ Considerations</h4>
+                        <ul>
+                            <li>Requires precise weight calibration</li>
+                            <li>May need rubber gasket on door edges</li>
+                            <li>Must test seal before each use</li>
+                        </ul>
+                    </div>
+                </div>
+                <p style="margin-top: 15px; padding: 12px; background: #e7f3ff; border-radius: 5px; font-size: 0.9em;">
+                    <strong>Sealing Solution:</strong> Use 5mm EPDM rubber gasket around door perimeter + weight on top of door (500g-1kg) to compress gasket. Add silicone sealant layer. Test with soap bubble solution.
+                </p>
+            </div>
+            
+            <div class="option-card">
+                <h3>Option 2: Manual Sliding Gate with Observation Window</h3>
+                <p><strong>Mechanism:</strong> Watch through clear polycarbonate → manually slide gate open when toad enters → close and seal with locking lever</p>
+                <div class="pros-cons">
+                    <div class="pros">
+                        <h4>✅ Advantages</h4>
+                        <ul>
+                            <li>Complete control over entry</li>
+                            <li>Can verify it's a cane toad first</li>
+                            <li>Best possible gas seal (manual compression)</li>
+                            <li>No false triggers</li>
+                            <li>Very simple construction</li>
+                        </ul>
+                    </div>
+                    <div class="cons">
+                        <h4>⚠️ Considerations</h4>
+                        <ul>
+                            <li>Requires human monitoring</li>
+                            <li>Can't operate remotely/overnight</li>
+                            <li>Labor intensive for multiple toads</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="option-card">
+                <h3>Option 3: Weight-Sensor Triggered Pneumatic Door</h3>
+                <p><strong>Mechanism:</strong> Pressure sensor detects toad weight → small air cylinder opens door → toad enters → door closes and pneumatic pressure seals it</p>
+                <div class="pros-cons">
+                    <div class="pros">
+                        <h4>✅ Advantages</h4>
+                        <ul>
+                            <li>Fully automated operation</li>
+                            <li>Pneumatic pressure creates excellent seal</li>
+                            <li>Can work remotely/overnight</li>
+                            <li>Weight threshold prevents false triggers</li>
+                        </ul>
+                    </div>
+                    <div class="cons">
+                        <h4>⚠️ Considerations</h4>
+                        <ul>
+                            <li>Requires air compressor or CO₂ tank</li>
+                            <li>More complex to build</li>
+                            <li>Electronic sensor needs power</li>
+                            <li>Higher cost ($150-300 extra)</li>
+                            <li>Maintenance for pneumatic parts</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="option-card">
+                <h3>Option 4: One-Way Hinged Flap Door with Magnetic Seal</h3>
+                <p><strong>Mechanism:</strong> Flexible flap allows entry only → toad pushes through → magnets on frame pull flap shut → creates moderate seal</p>
+                <div class="pros-cons">
+                    <div class="pros">
+                        <h4>✅ Advantages</h4>
+                        <ul>
+                            <li>Extremely simple design</li>
+                            <li>No power or sensors needed</li>
+                            <li>Self-closing via magnets</li>
+                            <li>Lowest cost option</li>
+                        </ul>
+                    </div>
+                    <div class="cons">
+                        <h4>⚠️ Considerations</h4>
+                        <ul>
+                            <li>Seal may not be 100% gas-tight</li>
+                            <li>Small CO₂ leakage possible around edges</li>
+                            <li>Requires extra gasket material</li>
+                            <li>Need to increase CO₂ flow to compensate</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="background: white; padding: 20px; border-radius: 8px; margin-top: 20px; border: 2px solid #28a745;">
+                <h3 style="color: #28a745; margin-bottom: 15px;">💡 Final Recommendation</h3>
+                <p style="margin-bottom: 12px; line-height: 1.6;">
+                    <strong>Best Overall:</strong> <span style="color: #28a745;">Option 1 - Gravity-Activated Drop Door</span>
+                </p>
+                <p style="margin-bottom: 12px; line-height: 1.6;">
+                    <strong>Why:</strong> Reliable mechanical operation, no power needed, excellent seal with proper gasket, and works automatically. The weighted door (with 5-8mm EPDM gasket + 1kg weight) will compress the seal creating a gas-tight closure.
+                </p>
+                <p style="margin-bottom: 12px; line-height: 1.6;">
+                    <strong>Gas Leak Prevention:</strong>
+                </p>
+                <ul style="padding-left: 25px; color: #495057;">
+                    <li>Apply continuous EPDM rubber gasket around entire door perimeter</li>
+                    <li>Add silicone sealant layer on gasket contact surface</li>
+                    <li>Use 1kg weight on top of closed door to compress gasket</li>
+                    <li>Test seal with soap bubble solution before each use</li>
+                    <li>Add small positive pressure relief valve (safety)</li>
+                </ul>
+                <p style="margin-top: 15px; padding: 12px; background: #fff3cd; border-left: 4px solid #ffc107; font-size: 0.9em;">
+                    <strong>⚠️ Safety Note:</strong> Even with best seal, operate cage outdoors only. Have a CO₂ detector nearby for safety monitoring.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const svg = document.getElementById('svg');
+        const NS = 'http://www.w3.org/2000/svg';
+        let showOverlay = false;
+        let currentView = 'front';
+        
+        function toggleOverlay() {
+            showOverlay = !showOverlay;
+            const btn = document.querySelector('.overlay-toggle');
+            const btnText = document.getElementById('overlay-btn-text');
+            
+            if (showOverlay) {
+                btn.classList.add('active');
+                btnText.textContent = '🏗️ Show Trap Structure';
+            } else {
+                btn.classList.remove('active');
+                btnText.textContent = '⚡ Show Electronics & Sensors';
+            }
+            
+            // Redraw current view
+            changeView(currentView);
+        }
+        
+        function clear() {
+            svg.innerHTML = '';
+            // Add arrow markers
+            const defs = document.createElementNS(NS, 'defs');
+            defs.innerHTML = `
+                <marker id="arrow1" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto">
+                    <polygon points="0,5 10,0 10,10" fill="#667eea"/>
+                </marker>
+                <marker id="arrow2" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto">
+                    <polygon points="10,5 0,0 0,10" fill="#667eea"/>
+                </marker>
+            `;
+            svg.appendChild(defs);
+        }
+        
+        function rect(x, y, w, h, fill, stroke, sw = 2) {
+            const r = document.createElementNS(NS, 'rect');
+            r.setAttribute('x', x);
+            r.setAttribute('y', y);
+            r.setAttribute('width', w);
+            r.setAttribute('height', h);
+            r.setAttribute('fill', fill);
+            r.setAttribute('stroke', stroke);
+            r.setAttribute('stroke-width', sw);
+            svg.appendChild(r);
+        }
+        
+        function line(x1, y1, x2, y2, stroke, sw = 1, opacity = 1) {
+            const l = document.createElementNS(NS, 'line');
+            l.setAttribute('x1', x1);
+            l.setAttribute('y1', y1);
+            l.setAttribute('x2', x2);
+            l.setAttribute('y2', y2);
+            l.setAttribute('stroke', stroke);
+            l.setAttribute('stroke-width', sw);
+            l.setAttribute('opacity', opacity);
+            svg.appendChild(l);
+        }
+        
+        function text(x, y, txt, size = 12, color = '#333', bold = false) {
+            const t = document.createElementNS(NS, 'text');
+            t.setAttribute('x', x);
+            t.setAttribute('y', y);
+            t.setAttribute('text-anchor', 'middle');
+            t.setAttribute('fill', color);
+            t.setAttribute('font-size', size);
+            if (bold) t.setAttribute('font-weight', 'bold');
+            t.textContent = txt;
+            svg.appendChild(t);
+        }
+        
+        function drawFront() {
+            clear();
+            
+            if (!showOverlay) {
+                // Original trap structure
+                // Frame
+                rect(50, 50, 500, 400, 'none', '#2c3e50', 3);
+                
+                // Upper cage
+                rect(50, 50, 500, 285, '#e8f4f8', '#2c3e50', 2);
+                text(300, 180, 'WIRE MESH CAGE', 16, '#2c3e50', true);
+                
+                // Mesh pattern
+                for(let i = 0; i < 10; i++) {
+                    line(50 + i * 55, 50, 50 + i * 55, 335, '#2c3e50', 0.5, 0.3);
+                }
+                for(let i = 0; i < 6; i++) {
+                    line(50, 50 + i * 47, 550, 50 + i * 47, '#2c3e50', 0.5, 0.3);
+                }
+                
+                // One-way mesh gate (centered bottom - where toads enter)
+                rect(260, 250, 80, 80, '#f0f8ff', '#667eea', 3);
+                for(let i = 1; i < 5; i++) {
+                    line(260, 250 + i * 16, 340, 250 + i * 16, '#667eea', 1, 0.5);
+                    line(260 + i * 16, 250, 260 + i * 16, 330, '#667eea', 1, 0.5);
+                }
+                // Arrow showing entry direction
+                const arr = document.createElementNS(NS, 'path');
+                arr.setAttribute('d', 'M 300 240 L 300 250 M 295 246 L 300 250 L 305 246');
+                arr.setAttribute('stroke', '#f5576c');
+                arr.setAttribute('stroke-width', '2');
+                arr.setAttribute('fill', 'none');
+                svg.appendChild(arr);
+                text(300, 228, 'ONE-WAY MESH GATE', 10, '#667eea', true);
+                text(300, 218, '(Ground Level Entry)', 9, '#6c757d');
+                
+                // Divider
+                line(50, 335, 550, 335, '#f5576c', 4);
+                
+                // Lower chamber
+                rect(50, 335, 500, 115, '#ffe8e8', '#2c3e50', 2);
+                text(300, 390, 'CO₂ CHAMBER', 16, '#d63031', true);
+                
+                // Gas inlet
+                const c1 = document.createElementNS(NS, 'circle');
+                c1.setAttribute('cx', 480);
+                c1.setAttribute('cy', 390);
+                c1.setAttribute('r', 8);
+                c1.setAttribute('fill', '#2c3e50');
+                svg.appendChild(c1);
+                
+                const c2 = document.createElementNS(NS, 'circle');
+                c2.setAttribute('cx', 480);
+                c2.setAttribute('cy', 390);
+                c2.setAttribute('r', 4);
+                c2.setAttribute('fill', '#667eea');
+                svg.appendChild(c2);
+                
+                text(460, 418, 'Gas Inlet', 10, '#2c3e50');
+                
+                // Dimensions
+                line(50, 470, 550, 470, '#667eea', 2);
+                text(300, 490, '80 cm', 14, '#667eea', true);
+                
+                line(30, 50, 30, 450, '#667eea', 2);
+                const t = document.createElementNS(NS, 'text');
+                t.setAttribute('x', 15);
+                t.setAttribute('y', 250);
+                t.setAttribute('text-anchor', 'middle');
+                t.setAttribute('fill', '#667eea');
+                t.setAttribute('font-size', 14);
+                t.setAttribute('font-weight', 'bold');
+                t.setAttribute('transform', 'rotate(-90 15 250)');
+                t.textContent = '70 cm';
+                svg.appendChild(t);
+            } else {
+                // ELECTRONICS OVERLAY
+                // Background frame
+                rect(50, 50, 500, 400, 'none', '#6366f1', 3);
+                
+                // Solar Panel (on roof)
+                rect(150, 30, 300, 30, '#1e3a8a', '#3b82f6', 3);
+                // Solar cells pattern
+                for(let i = 0; i < 5; i++) {
+                    for(let j = 0; j < 3; j++) {
+                        rect(160 + i * 55, 35 + j * 8, 50, 6, '#3b82f6', '#1e40af', 1);
+                    }
+                }
+                text(300, 52, '☀️ SOLAR PANEL (20-50W)', 11, 'white', true);
+                
+                // Raspberry Pi ESP32 + Power Supply (below solar panel)
+                rect(200, 70, 200, 50, '#059669', '#10b981', 3);
+                rect(210, 80, 80, 30, '#1f2937', '#374151', 2);
+                text(250, 98, 'Pi ESP32', 9, '#10b981', true);
+                rect(310, 80, 80, 30, '#7c2d12', '#ea580c', 2);
+                text(350, 98, 'Power', 9, '#fb923c', true);
+                text(300, 140, '🖥️ Raspberry Pi ESP32 + Power Supply', 10, '#10b981', true);
+                text(300, 152, '(WiFi Controller & Battery Bank)', 9, '#6ee7b7');
+                
+                // UV Light (center)
+                const uvLight = document.createElementNS(NS, 'circle');
+                uvLight.setAttribute('cx', 300);
+                uvLight.setAttribute('cy', 180);
+                uvLight.setAttribute('r', 25);
+                uvLight.setAttribute('fill', '#7c3aed');
+                uvLight.setAttribute('stroke', '#a78bfa');
+                uvLight.setAttribute('stroke-width', 3);
+                svg.appendChild(uvLight);
+                // Light rays
+                for(let i = 0; i < 12; i++) {
+                    const angle = (i * Math.PI) / 6;
+                    line(300 + Math.cos(angle) * 25, 180 + Math.sin(angle) * 25, 
+                         300 + Math.cos(angle) * 40, 180 + Math.sin(angle) * 40, 
+                         '#a78bfa', 2);
+                }
+                text(300, 220, '💡 UV LIGHT', 10, '#a78bfa', true);
+                text(300, 232, '(Insect Attraction)', 9, '#c4b5fd');
+                
+                // CAM 1 (Outside - before entry)
+                rect(180, 260, 35, 45, '#dc2626', '#ef4444', 3);
+                rect(185, 270, 25, 15, '#1e40af', '#3b82f6', 2);
+                const lens1 = document.createElementNS(NS, 'circle');
+                lens1.setAttribute('cx', 197);
+                lens1.setAttribute('cy', 277);
+                lens1.setAttribute('r', 6);
+                lens1.setAttribute('fill', '#1e293b');
+                lens1.setAttribute('stroke', '#64748b');
+                lens1.setAttribute('stroke-width', 1);
+                svg.appendChild(lens1);
+                text(197, 296, 'CAM 1', 9, 'white', true);
+                text(197, 318, '(Outside)', 8, '#fca5a5');
+                
+                // Beam line between cameras
+                line(215, 280, 325, 280, '#fbbf24', 3, 0.7);
+                for(let i = 0; i < 5; i++) {
+                    const beamCirc = document.createElementNS(NS, 'circle');
+                    beamCirc.setAttribute('cx', 225 + i * 20);
+                    beamCirc.setAttribute('cy', 280);
+                    beamCirc.setAttribute('r', 3);
+                    beamCirc.setAttribute('fill', '#fbbf24');
+                    beamCirc.setAttribute('opacity', 0.8);
+                    svg.appendChild(beamCirc);
+                }
+                
+                // CAM 2 (Inside - after entry)
+                rect(325, 260, 35, 45, '#dc2626', '#ef4444', 3);
+                rect(330, 270, 25, 15, '#1e40af', '#3b82f6', 2);
+                const lens2 = document.createElementNS(NS, 'circle');
+                lens2.setAttribute('cx', 342);
+                lens2.setAttribute('cy', 277);
+                lens2.setAttribute('r', 6);
+                lens2.setAttribute('fill', '#1e293b');
+                lens2.setAttribute('stroke', '#64748b');
+                lens2.setAttribute('stroke-width', 1);
+                svg.appendChild(lens2);
+                text(342, 296, 'CAM 2', 9, 'white', true);
+                text(342, 318, '(Inside)', 8, '#fca5a5');
+                
+                text(270, 340, '📷 Beam Break Sensor (Relay Switch)', 10, '#ef4444', true);
+                
+                // Speaker Module
+                rect(400, 240, 60, 50, '#0891b2', '#06b6d4', 3);
+                // Speaker cone
+                const cone = document.createElementNS(NS, 'circle');
+                cone.setAttribute('cx', 430);
+                cone.setAttribute('cy', 265);
+                cone.setAttribute('r', 15);
+                cone.setAttribute('fill', '#1e293b');
+                cone.setAttribute('stroke', '#475569');
+                cone.setAttribute('stroke-width', 2);
+                svg.appendChild(cone);
+                const cone2 = document.createElementNS(NS, 'circle');
+                cone2.setAttribute('cx', 430);
+                cone2.setAttribute('cy', 265);
+                cone2.setAttribute('r', 8);
+                cone2.setAttribute('fill', '#334155');
+                svg.appendChild(cone2);
+                // Sound waves
+                for(let i = 1; i <= 3; i++) {
+                    const wave = document.createElementNS(NS, 'path');
+                    wave.setAttribute('d', `M ${445 + i * 8} ${265 - i * 6} Q ${450 + i * 8} ${265} ${445 + i * 8} ${265 + i * 6}`);
+                    wave.setAttribute('stroke', '#67e8f9');
+                    wave.setAttribute('stroke-width', 2);
+                    wave.setAttribute('fill', 'none');
+                    svg.appendChild(wave);
+                }
+                text(430, 302, '🔊 SPEAKER', 9, '#67e8f9', true);
+                
+                // CO₂ Canister OUTSIDE the trap (far left)
+                rect(560, 180, 35, 100, '#4b5563', '#6b7280', 3);
+                // Valve on top
+                rect(567, 165, 21, 20, '#dc2626', '#ef4444', 3);
+                text(577, 177, 'VALVE', 7, 'white', true);
+                // Canister details
+                for(let i = 0; i < 5; i++) {
+                    line(563, 190 + i * 18, 592, 190 + i * 18, '#9ca3af', 1);
+                }
+                text(577, 225, 'CO₂', 11, '#e5e7eb', true);
+                text(577, 240, '5kg', 9, '#d1d5db');
+                text(577, 290, '🧊 Canister', 8, '#d1d5db');
+                text(577, 300, '+ Solenoid', 8, '#d1d5db');
+                text(577, 310, '(OUTSIDE)', 7, '#fca5a5', true);
+                
+                // Gas tube connecting canister to chamber
+                const tube = document.createElementNS(NS, 'path');
+                tube.setAttribute('d', 'M 567 185 Q 520 185 520 360 L 520 370');
+                tube.setAttribute('stroke', '#64748b');
+                tube.setAttribute('stroke-width', 4);
+                tube.setAttribute('fill', 'none');
+                svg.appendChild(tube);
+                // Tube highlight
+                const tubeHighlight = document.createElementNS(NS, 'path');
+                tubeHighlight.setAttribute('d', 'M 567 185 Q 520 185 520 360 L 520 370');
+                tubeHighlight.setAttribute('stroke', '#94a3b8');
+                tubeHighlight.setAttribute('stroke-width', 2);
+                tubeHighlight.setAttribute('fill', 'none');
+                svg.appendChild(tubeHighlight);
+                // Gas flow arrows
+                for(let i = 0; i < 3; i++) {
+                    const arrow = document.createElementNS(NS, 'path');
+                    arrow.setAttribute('d', `M ${545 - i * 10} ${220 + i * 40} L ${543 - i * 10} ${225 + i * 40} M ${545 - i * 10} ${220 + i * 40} L ${547 - i * 10} ${225 + i * 40}`);
+                    arrow.setAttribute('stroke', '#06b6d4');
+                    arrow.setAttribute('stroke-width', 2);
+                    svg.appendChild(arrow);
+                }
+                text(540, 265, 'GAS', 8, '#06b6d4', true);
+                text(540, 275, 'TUBE', 8, '#06b6d4', true);
+                
+                // Automatic Heat-Sealing Trash Bin inside chamber
+                rect(100, 360, 80, 60, '#78350f', '#92400e', 3);
+                // Heat sealing bar (top)
+                rect(105, 355, 70, 10, '#dc2626', '#ef4444', 3);
+                // Heat indicator lines
+                for(let i = 0; i < 4; i++) {
+                    line(115 + i * 15, 352, 115 + i * 15, 355, '#fbbf24', 2);
+                }
+                // Trash bin details
+                rect(110, 370, 60, 40, '#1e293b', '#334155', 2);
+                text(140, 392, '🗑️', 14);
+                text(140, 405, 'HEAT', 8, '#fbbf24', true);
+                text(140, 413, 'SEAL', 8, '#fbbf24', true);
+                text(140, 430, '🔥 Impulse', 7, '#f97316');
+                text(140, 438, 'Sealer', 7, '#f97316');
+                
+                // Power Supply inside chamber (bottom right for solenoid)
+                rect(480, 390, 60, 50, '#7c2d12', '#ea580c', 3);
+                rect(485, 395, 50, 30, '#1e293b', '#475569', 2);
+                // Power symbol
+                const bolt = document.createElementNS(NS, 'path');
+                bolt.setAttribute('d', 'M 510 402 L 506 410 L 512 410 L 508 418 M 510 402 L 514 410 L 508 410 L 512 418');
+                bolt.setAttribute('stroke', '#fbbf24');
+                bolt.setAttribute('stroke-width', 2);
+                bolt.setAttribute('fill', 'none');
+                svg.appendChild(bolt);
+                // Charger port
+                rect(505, 428, 20, 6, '#1e3a8a', '#3b82f6', 1);
+                text(515, 434, '⚡', 8, '#60a5fa');
+                text(510, 452, '⚡ Power', 7, '#fb923c', true);
+                text(510, 460, '(Solenoid)', 7, '#fdba74');
+                
+                // Wiring connections
+                line(300, 120, 300, 150, '#fbbf24', 2);
+                line(300, 150, 300, 160, '#fbbf24', 2);
+                line(300, 150, 197, 240, '#fbbf24', 2);
+                line(300, 150, 342, 240, '#fbbf24', 2);
+                line(300, 150, 430, 230, '#fbbf24', 2);
+                // Connection to solenoid power supply
+                line(577, 165, 577, 145, '#fbbf24', 2);
+                line(577, 145, 510, 145, '#fbbf24', 2);
+                line(510, 145, 510, 390, '#fbbf24', 2);
+                
+                text(300, 380, '⚡ ELECTRONICS & SENSORS OVERLAY', 14, '#6366f1', true);
+                text(300, 398, 'All components shown with power connections', 11, '#818cf8');
+            }
+        }
+        
+        function drawSide() {
+            clear();
+            
+            rect(150, 50, 300, 400, 'none', '#2c3e50', 3);
+            rect(150, 50, 300, 285, '#e8f4f8', '#2c3e50', 2);
+            text(300, 170, 'UPPER CAGE', 16, '#2c3e50', true);
+            
+            for(let i = 0; i < 7; i++) {
+                line(150 + i * 50, 50, 150 + i * 50, 335, '#2c3e50', 1, 0.4);
+            }
+            
+            line(150, 335, 450, 335, '#f5576c', 4);
+            
+            rect(150, 335, 300, 115, '#ffe8e8', '#2c3e50', 2);
+            text(300, 390, 'LOWER CHAMBER', 16, '#d63031', true);
+            
+            const c = document.createElementNS(NS, 'circle');
+            c.setAttribute('cx', 410);
+            c.setAttribute('cy', 390);
+            c.setAttribute('r', 10);
+            c.setAttribute('fill', '#667eea');
+            c.setAttribute('stroke', '#2c3e50');
+            c.setAttribute('stroke-width', 2);
+            svg.appendChild(c);
+            
+            line(150, 470, 450, 470, '#667eea', 2);
+            text(300, 490, '50 cm', 14, '#667eea', true);
+            
+            line(120, 50, 120, 450, '#667eea', 2);
+            const t1 = document.createElementNS(NS, 'text');
+            t1.setAttribute('x', 105);
+            t1.setAttribute('y', 250);
+            t1.setAttribute('text-anchor', 'middle');
+            t1.setAttribute('fill', '#667eea');
+            t1.setAttribute('font-size', 14);
+            t1.setAttribute('font-weight', 'bold');
+            t1.setAttribute('transform', 'rotate(-90 105 250)');
+            t1.textContent = '70 cm';
+            svg.appendChild(t1);
+        }
+        
+        function drawTop() {
+            clear();
+            
+            rect(50, 100, 500, 300, '#e8f4f8', '#2c3e50', 3);
+            
+            for(let i = 1; i < 10; i++) {
+                line(50 + i * 50, 100, 50 + i * 50, 400, '#2c3e50', 0.5, 0.3);
+            }
+            for(let i = 1; i < 6; i++) {
+                line(50, 100 + i * 50, 550, 100 + i * 50, '#2c3e50', 0.5, 0.3);
+            }
+            
+            rect(260, 340, 80, 50, 'white', '#667eea', 4);
+            // Mesh pattern on gate
+            for(let i = 1; i < 4; i++) {
+                line(260 + i * 20, 340, 260 + i * 20, 390, '#667eea', 1, 0.4);
+                line(260, 340 + i * 12.5, 340, 340 + i * 12.5, '#667eea', 1, 0.4);
+            }
+            // Arrow showing entry from outside
+            const earr = document.createElementNS(NS, 'path');
+            earr.setAttribute('d', 'M 300 410 L 300 395 M 295 399 L 300 395 L 305 399');
+            earr.setAttribute('stroke', '#f5576c');
+            earr.setAttribute('stroke-width', '2');
+            earr.setAttribute('fill', 'none');
+            svg.appendChild(earr);
+            text(300, 365, 'MESH', 10, '#667eea', true);
+            text(300, 378, 'GATE', 10, '#667eea', true);
+            
+            rect(250, 200, 100, 100, '#ffe8e8', '#f5576c', 3);
+            text(300, 245, 'DROP', 11, '#d63031', true);
+            text(300, 260, 'OPENING', 11, '#d63031', true);
+            
+            text(300, 450, 'TOP VIEW', 14, '#2c3e50', true);
+            
+            line(50, 80, 550, 80, '#667eea', 2);
+            text(300, 70, '80 cm', 14, '#667eea', true);
+            
+            line(20, 100, 20, 400, '#667eea', 2);
+            const t = document.createElementNS(NS, 'text');
+            t.setAttribute('x', 10);
+            t.setAttribute('y', 250);
+            t.setAttribute('text-anchor', 'middle');
+            t.setAttribute('fill', '#667eea');
+            t.setAttribute('font-size', 14);
+            t.setAttribute('font-weight', 'bold');
+            t.setAttribute('transform', 'rotate(-90 10 250)');
+            t.textContent = '50 cm';
+            svg.appendChild(t);
+        }
+        
+        function drawIso() {
+            clear();
+            
+            const sc = 3.5;
+            function iso(x, y, z) {
+                const ix = (x - z) * Math.cos(Math.PI / 6) * sc;
+                const iy = (x + z) * Math.sin(Math.PI / 6) * sc - y * sc;
+                return {x: ix + 300, y: iy + 320};
+            }
+            
+            function poly(pts, fill, stroke, sw) {
+                const p = document.createElementNS(NS, 'polygon');
+                p.setAttribute('points', pts.map(pt => `${pt.x},${pt.y}`).join(' '));
+                p.setAttribute('fill', fill);
+                p.setAttribute('stroke', stroke);
+                p.setAttribute('stroke-width', sw);
+                svg.appendChild(p);
+            }
+            
+            // Lower chamber faces
+            poly([iso(0,0,0), iso(80,0,0), iso(80,20,0), iso(0,20,0)], '#ffcccc', '#2c3e50', 2);
+            poly([iso(0,0,0), iso(0,0,50), iso(0,20,50), iso(0,20,0)], '#ffb3b3', '#2c3e50', 2);
+            poly([iso(80,0,0), iso(80,0,50), iso(80,20,50), iso(80,20,0)], '#ffd4d4', '#2c3e50', 2);
+            poly([iso(0,0,50), iso(80,0,50), iso(80,20,50), iso(0,20,50)], '#ffe0e0', '#2c3e50', 2);
+            poly([iso(0,20,0), iso(80,20,0), iso(80,20,50), iso(0,20,50)], '#ffe8e8', '#f5576c', 3);
+            
+            // Upper cage faces
+            const p1 = document.createElementNS(NS, 'polygon');
+            p1.setAttribute('points', [iso(0,20,0), iso(80,20,0), iso(80,70,0), iso(0,70,0)].map(pt => `${pt.x},${pt.y}`).join(' '));
+            p1.setAttribute('fill', '#cce5ff');
+            p1.setAttribute('stroke', '#2c3e50');
+            p1.setAttribute('stroke-width', 2);
+            p1.setAttribute('opacity', 0.5);
+            svg.appendChild(p1);
+            
+            for(let i = 1; i < 8; i++) {
+                const s = iso(i*10, 20, 0);
+                const e = iso(i*10, 70, 0);
+                line(s.x, s.y, e.x, e.y, '#2c3e50', 0.5, 0.3);
+            }
+            
+            const p2 = document.createElementNS(NS, 'polygon');
+            p2.setAttribute('points', [iso(0,20,0), iso(0,20,50), iso(0,70,50), iso(0,70,0)].map(pt => `${pt.x},${pt.y}`).join(' '));
+            p2.setAttribute('fill', '#b3d9ff');
+            p2.setAttribute('stroke', '#2c3e50');
+            p2.setAttribute('stroke-width', 2);
+            p2.setAttribute('opacity', 0.5);
+            svg.appendChild(p2);
+            
+            const p3 = document.createElementNS(NS, 'polygon');
+            p3.setAttribute('points', [iso(80,20,0), iso(80,20,50), iso(80,70,50), iso(80,70,0)].map(pt => `${pt.x},${pt.y}`).join(' '));
+            p3.setAttribute('fill', '#a3ceff');
+            p3.setAttribute('stroke', '#2c3e50');
+            p3.setAttribute('stroke-width', 2);
+            p3.setAttribute('opacity', 0.5);
+            svg.appendChild(p3);
+            
+            const p4 = document.createElementNS(NS, 'polygon');
+            p4.setAttribute('points', [iso(0,20,50), iso(80,20,50), iso(80,70,50), iso(0,70,50)].map(pt => `${pt.x},${pt.y}`).join(' '));
+            p4.setAttribute('fill', '#d4ebff');
+            p4.setAttribute('stroke', '#2c3e50');
+            p4.setAttribute('stroke-width', 2);
+            p4.setAttribute('opacity', 0.5);
+            svg.appendChild(p4);
+            
+            poly([iso(0,70,0), iso(80,70,0), iso(80,70,50), iso(0,70,50)], '#e8f4f8', '#2c3e50', 2);
+            
+            // Mesh gate (centered bottom on front face - ground level)
+            poly([iso(30,25,50), iso(50,25,50), iso(50,45,50), iso(30,45,50)], '#f0f8ff', '#667eea', 3);
+            // Mesh pattern on gate
+            for(let i = 1; i < 4; i++) {
+                const s1 = iso(30 + i * 5, 25, 50);
+                const e1 = iso(30 + i * 5, 45, 50);
+                line(s1.x, s1.y, e1.x, e1.y, '#667eea', 0.8, 0.6);
+            }
+            for(let i = 1; i < 4; i++) {
+                const s2 = iso(30, 25 + i * 5, 50);
+                const e2 = iso(50, 25 + i * 5, 50);
+                line(s2.x, s2.y, e2.x, e2.y, '#667eea', 0.8, 0.6);
+            }
+            // Arrow showing one-way entry
+            const ab = iso(40, 35, 51);
+            const at = iso(40, 35, 48);
+            line(ab.x, ab.y, at.x, at.y, '#f5576c', 2);
+            const al1 = iso(38, 35, 49);
+            const al2 = iso(42, 35, 49);
+            line(at.x, at.y, al1.x, al1.y, '#f5576c', 2);
+            line(at.x, at.y, al2.x, al2.y, '#f5576c', 2);
+            
+            text(240, 260, 'Entry Gate', 9, '#667eea', true);
+            
+            // Gas inlet
+            const g = iso(80, 10, 25);
+            const gc = document.createElementNS(NS, 'circle');
+            gc.setAttribute('cx', g.x);
+            gc.setAttribute('cy', g.y);
+            gc.setAttribute('r', 5);
+            gc.setAttribute('fill', '#667eea');
+            gc.setAttribute('stroke', '#2c3e50');
+            gc.setAttribute('stroke-width', 2);
+            svg.appendChild(gc);
+            
+            text(300, 460, '3D ISOMETRIC VIEW', 14, '#667eea', true);
+            text(300, 480, '50cm × 70cm × 80cm', 12, '#6c757d');
+        }
+        
+        function changeView(view) {
+            currentView = view;
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            if (view === 'front') drawFront();
+            else if (view === 'side') drawSide();
+            else if (view === 'top') drawTop();
+            else if (view === 'iso') drawIso();
+        }
+        
+        // Initialize
+        drawFront();
+    </script>
+</body>
+</html>

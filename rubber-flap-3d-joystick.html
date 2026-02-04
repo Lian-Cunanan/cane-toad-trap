@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Floor Rubber Flap - 3D with Joystick</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        header { text-align: center; color: white; margin-bottom: 30px; }
+        h1 { font-size: 2.5em; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .subtitle { font-size: 1.2em; opacity: 0.9; margin-top: 10px; }
+        
+        .controls-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .controls-row {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        .btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn:hover { background: #2980b9; }
+        .btn-animate { background: #27ae60; }
+        .btn-reset { background: #95a5a6; }
+        .nav-blueprint-btn {
+            width: 100%;
+            padding: 10px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: bold;
+            margin-bottom: 12px;
+            transition: background 0.3s;
+            box-shadow: 0 2px 8px rgba(52, 152, 219, 0.3);
+        }
+        .nav-blueprint-btn:hover { background: #2980b9; }
+        .status {
+            text-align: center;
+            font-weight: bold;
+            color: #2c3e50;
+            padding: 12px;
+            background: #f1c40f;
+            border-radius: 6px;
+        }
+        
+        .scene-wrapper {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            margin-bottom: 20px;
+            min-height: 900px;
+            position: relative;
+            perspective: 2000px;
+        }
+        
+        .joystick-box {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            z-index: 100;
+        }
+        .joystick-label {
+            font-size: 0.85em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        .joystick {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #ecf0f1, #bdc3c7);
+            border-radius: 50%;
+            border: 4px solid #34495e;
+            box-shadow: inset 0 4px 12px rgba(0,0,0,0.3), 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .joystick::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80%;
+            height: 80%;
+            border: 2px dashed #7f8c8d;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0.4;
+        }
+        .knob {
+            position: absolute;
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            border: 3px solid #2c3e50;
+            cursor: grab;
+        }
+        .knob:active { cursor: grabbing; }
+        .knob::before {
+            content: '⊕';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+        
+        .scene-center {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 800px;
+        }
+        .scene {
+            width: 700px;
+            height: 850px;
+            position: relative;
+            transform-style: preserve-3d;
+            transform: rotateX(-20deg) rotateY(25deg) scale(0.75);
+            transition: transform 0.3s ease;
+        }
+        .cage-3d { transform-style: preserve-3d; position: relative; width: 100%; height: 100%; }
+        .upper-cage-3d { position: absolute; width: 500px; height: 420px; top: 0; left: 100px; transform-style: preserve-3d; }
+        .cage-face {
+            position: absolute;
+            border: 3px solid #2c3e50;
+            background: repeating-linear-gradient(0deg, transparent, transparent 15px, rgba(44, 62, 80, 0.3) 15px, rgba(44, 62, 80, 0.3) 17px),
+                        repeating-linear-gradient(90deg, transparent, transparent 15px, rgba(44, 62, 80, 0.3) 15px, rgba(44, 62, 80, 0.3) 17px);
+            background-color: rgba(232, 244, 248, 0.2);
+        }
+        .front-face { width: 500px; height: 420px; transform: translateZ(250px); }
+        .back-face { width: 500px; height: 420px; transform: translateZ(-250px) rotateY(180deg); }
+        .left-face { width: 500px; height: 420px; transform: rotateY(-90deg) translateZ(-250px); }
+        .right-face { width: 500px; height: 420px; transform: rotateY(90deg) translateZ(-250px); }
+        .top-face { width: 500px; height: 500px; transform: rotateX(90deg) translateZ(420px); background: repeating-linear-gradient(0deg, transparent, transparent 15px, rgba(44, 62, 80, 0.4) 15px, rgba(44, 62, 80, 0.4) 17px), repeating-linear-gradient(90deg, transparent, transparent 15px, rgba(44, 62, 80, 0.4) 15px, rgba(44, 62, 80, 0.4) 17px); background-color: rgba(232, 244, 248, 0.3); }
+        
+        .floor-3d {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            top: 420px;
+            left: 100px;
+            transform: rotateX(-90deg);
+            transform-style: preserve-3d;
+            background: #8b7355;
+            border: 3px solid #654321;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.3);
+        }
+        .floor-opening {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 4px dashed #dc3545;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+        .hinge-3d {
+            position: absolute;
+            width: 220px;
+            height: 12px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -100px);
+            background: #e74c3c;
+            border-radius: 4px;
+            z-index: 15;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+        }
+        .rubber-flap-3d {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #1a1a1a, #2d2d2d 50%, #1a1a1a);
+            border: 3px solid #000;
+            border-radius: 5px;
+            transform-origin: top center;
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+        .rubber-flap-3d.open { transform: translate(-50%, -50%) rotateX(-90deg); }
+        .rubber-flap-3d::before {
+            content: 'RUBBER FLAP\A3-5mm';
+            white-space: pre;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: rgba(255,255,255,0.6);
+            font-size: 0.75em;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .lower-chamber-3d { position: absolute; width: 500px; height: 250px; top: 600px; left: 100px; transform-style: preserve-3d; }
+        .chamber-face {
+            position: absolute;
+            background: linear-gradient(180deg, rgba(255, 232, 232, 0.8), rgba(255, 204, 204, 0.9));
+            border: 3px solid #dc3545;
+        }
+        .chamber-front { width: 500px; height: 250px; transform: translateZ(250px); }
+        .chamber-back { width: 500px; height: 250px; transform: translateZ(-250px) rotateY(180deg); }
+        .chamber-left { width: 500px; height: 250px; transform: rotateY(-90deg) translateZ(-250px); }
+        .chamber-right { width: 500px; height: 250px; transform: rotateY(90deg) translateZ(-250px); }
+        .chamber-bottom { width: 500px; height: 500px; transform: rotateX(-90deg) translateZ(250px); background: linear-gradient(135deg, rgba(255, 204, 204, 0.9), rgba(255, 232, 232, 0.8)); }
+        .chamber-label-3d {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(220, 53, 69, 0.9);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        .toad-3d {
+            position: absolute;
+            width: 100px;
+            height: 85px;
+            top: 300px;
+            left: 180px;
+            background: linear-gradient(135deg, #5a7c3e, #4a6632);
+            border-radius: 50% 50% 45% 45%;
+            border: 3px solid #3d5229;
+            z-index: 20;
+            transition: all 0.6s ease;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            transform: translateZ(350px);
+        }
+        .toad-3d::before {
+            content: '🐸';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2em;
+        }
+        .toad-3d.on-flap { top: 340px; }
+        .toad-3d.falling { top: 720px; opacity: 0.2; transform: translateZ(0px); }
+        .toad-3d.disposed { top: 720px; opacity: 0; transform: translateZ(0px) scale(0.5); }
+        
+        /* CO2 Canister */
+        .co2-canister {
+            position: absolute;
+            width: 70px;
+            height: 140px;
+            top: 640px;
+            left: 580px;
+            background: linear-gradient(90deg, #7f8c8d 0%, #95a5a6 50%, #7f8c8d 100%);
+            border: 3px solid #5a6568;
+            border-radius: 10px 10px 15px 15px;
+            transform-style: preserve-3d;
+            transform: translateZ(200px);
+            z-index: 15;
+            box-shadow: inset 3px 0 8px rgba(0,0,0,0.3), inset -3px 0 8px rgba(255,255,255,0.3), 0 4px 12px rgba(0,0,0,0.5);
+        }
+        .co2-canister::before {
+            content: 'CO₂\A\A5kg\AGAS';
+            white-space: pre;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+            font-weight: bold;
+            font-size: 0.85em;
+            text-align: center;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            background: rgba(231, 76, 60, 0.9);
+            padding: 8px 12px;
+            border-radius: 5px;
+            border: 2px solid #c0392b;
+        }
+        .co2-canister::after {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 30px;
+            background: radial-gradient(circle, #e74c3c, #c0392b);
+            border-radius: 50%;
+            border: 3px solid #95a5a6;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+        }
+        .co2-canister.active::after {
+            background: radial-gradient(circle, #27ae60, #229954);
+            box-shadow: 0 0 20px #27ae60, 0 2px 8px rgba(0,0,0,0.4);
+            animation: valve-pulse 0.5s ease-in-out 3;
+        }
+        @keyframes valve-pulse {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.15); }
+        }
+        
+        /* Gas Cloud Effect */
+        .gas-cloud {
+            position: absolute;
+            width: 400px;
+            height: 200px;
+            top: 650px;
+            left: 150px;
+            background: radial-gradient(circle, rgba(200, 200, 200, 0.6) 0%, transparent 70%);
+            border-radius: 50%;
+            transform-style: preserve-3d;
+            transform: translateZ(50px) scale(0);
+            transition: all 1.5s ease;
+            z-index: 12;
+            pointer-events: none;
+        }
+        .gas-cloud.active {
+            transform: translateZ(50px) scale(1);
+            opacity: 0.8;
+        }
+        
+        /* Disposal Bag System */
+        .disposal-bag {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            top: 680px;
+            left: 275px;
+            background: linear-gradient(135deg, rgba(100, 100, 100, 0.3), rgba(80, 80, 80, 0.4));
+            border: 2px solid #555;
+            border-radius: 10px;
+            transform-style: preserve-3d;
+            transform: translateZ(30px) scaleY(0);
+            transform-origin: bottom center;
+            transition: all 1s ease;
+            z-index: 18;
+        }
+        .disposal-bag.sealing {
+            transform: translateZ(30px) scaleY(1);
+        }
+        .disposal-bag.sealed {
+            transform: translateZ(30px) scaleY(0.3) rotateX(90deg);
+            background: linear-gradient(135deg, rgba(60, 60, 60, 0.8), rgba(40, 40, 40, 0.9));
+        }
+        .disposal-bag::before {
+            content: '🗑️ AUTO SEAL';
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7em;
+            font-weight: bold;
+            color: #fff;
+            background: rgba(0,0,0,0.6);
+            padding: 3px 8px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+        
+        /* Heat-Sealing Mechanism - Technical Cross-Section */
+        .heat-seal-mechanism {
+            position: absolute;
+            width: 280px;
+            height: 200px;
+            top: 620px;
+            left: 210px;
+            background: rgba(255, 255, 255, 0.95);
+            border: 3px solid #2c3e50;
+            border-radius: 8px;
+            transform-style: preserve-3d;
+            transform: translateZ(100px) scale(0);
+            transition: all 0.5s ease;
+            z-index: 40;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            padding: 10px;
+        }
+        .heat-seal-mechanism.active {
+            transform: translateZ(100px) scale(1);
+        }
+        .heat-seal-title {
+            font-size: 0.75em;
+            font-weight: bold;
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 8px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 4px;
+        }
+        .seal-cross-section {
+            position: relative;
+            width: 100%;
+            height: 140px;
+            background: linear-gradient(180deg, #ecf0f1 0%, #bdc3c7 100%);
+            border: 2px solid #7f8c8d;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        
+        /* Mechanical Arms */
+        .sealing-arm {
+            position: absolute;
+            width: 60px;
+            height: 80px;
+            background: linear-gradient(90deg, #34495e, #2c3e50, #34495e);
+            border: 2px solid #1a252f;
+            z-index: 2;
+        }
+        .sealing-arm.top {
+            top: -70px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 8px 8px 0 0;
+            transition: top 0.8s ease;
+        }
+        .sealing-arm.bottom {
+            bottom: -70px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 0 0 8px 8px;
+            transition: bottom 0.8s ease;
+        }
+        .sealing-arm.pressing.top {
+            top: 20px;
+        }
+        .sealing-arm.pressing.bottom {
+            bottom: 20px;
+        }
+        
+        /* Heating Elements on Arms */
+        .heating-element {
+            position: absolute;
+            width: 140px;
+            height: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, #95a5a6, #7f8c8d, #95a5a6);
+            border: 2px solid #5a6568;
+            z-index: 3;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        .heating-element.top {
+            bottom: 0;
+        }
+        .heating-element.bottom {
+            top: 0;
+        }
+        .heating-element.heating {
+            background: linear-gradient(90deg, #e74c3c, #f39c12, #e74c3c);
+            box-shadow: 0 0 15px #e74c3c, 0 0 25px #f39c12;
+            animation: heat-glow 0.6s ease-in-out infinite;
+        }
+        @keyframes heat-glow {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.8); }
+        }
+        
+        /* Plastic Bag Layers */
+        .bag-layer {
+            position: absolute;
+            width: 180px;
+            height: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(200, 200, 200, 0.7);
+            border: 1px solid rgba(150, 150, 150, 0.9);
+            z-index: 1;
+        }
+        .bag-layer.top {
+            top: calc(50% - 12px);
+            transition: top 0.8s ease;
+        }
+        .bag-layer.bottom {
+            top: calc(50% + 8px);
+            transition: top 0.8s ease;
+        }
+        .bag-layer.compressed.top {
+            top: calc(50% - 2px);
+        }
+        .bag-layer.compressed.bottom {
+            top: calc(50% - 2px);
+        }
+        .bag-layer.sealed {
+            background: linear-gradient(90deg, transparent 0%, rgba(80, 80, 80, 0.9) 45%, #2c3e50 50%, rgba(80, 80, 80, 0.9) 55%, transparent 100%);
+            height: 8px;
+            top: calc(50% - 4px);
+            box-shadow: 0 0 8px rgba(0,0,0,0.5);
+        }
+        
+        /* Pressure Indicators */
+        .pressure-arrow {
+            position: absolute;
+            font-size: 1.5em;
+            color: #e74c3c;
+            font-weight: bold;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .pressure-arrow.top {
+            top: 15px;
+            left: 10px;
+        }
+        .pressure-arrow.bottom {
+            bottom: 15px;
+            left: 10px;
+        }
+        .pressure-arrow.show {
+            opacity: 1;
+        }
+        
+        /* Labels */
+        .seal-label {
+            position: absolute;
+            font-size: 0.65em;
+            font-weight: bold;
+            color: #2c3e50;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 2px 6px;
+            border-radius: 3px;
+            border: 1px solid #3498db;
+            white-space: nowrap;
+            z-index: 5;
+        }
+        .label-heater {
+            top: 5px;
+            right: 5px;
+        }
+        .label-bag {
+            top: 50%;
+            right: 5px;
+            transform: translateY(-50%);
+        }
+        .label-seal {
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(231, 76, 60, 0.9);
+            color: white;
+            border-color: #c0392b;
+            display: none;
+        }
+        .label-seal.show {
+            display: block;
+        }
+        
+        /* Mesh Gate at entrance */
+        .mesh-gate {
+            position: absolute;
+            width: 160px;
+            height: 200px;
+            background: linear-gradient(45deg, transparent 48%, #666 48%, #666 52%, transparent 52%),
+                        linear-gradient(-45deg, transparent 48%, #666 48%, #666 52%, transparent 52%);
+            background-size: 15px 15px;
+            border: 3px solid #333;
+            top: 220px;
+            left: 270px;
+            transform-style: preserve-3d;
+            transform: translateZ(252px);
+            transition: transform 0.5s ease;
+            z-index: 30;
+        }
+        .mesh-gate.open {
+            transform: translateZ(252px) translateY(-220px);
+        }
+        
+        /* Cameras */
+        .camera {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: #2c3e50;
+            border: 2px solid #34495e;
+            border-radius: 5px;
+            transform-style: preserve-3d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            z-index: 35;
+            transition: all 0.3s ease;
+        }
+        .camera-1 {
+            top: 200px;
+            left: 260px;
+            transform: translateZ(300px);
+        }
+        .camera-2 {
+            top: 150px;
+            left: 620px;
+            transform: translateZ(80px);
+        }
+        .camera.active {
+            background: #27ae60;
+            box-shadow: 0 0 20px #27ae60;
+        }
+        
+        /* Beam Break Sensor */
+        .beam-break {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #e74c3c;
+            border: 2px solid #c0392b;
+            border-radius: 50%;
+            transform-style: preserve-3d;
+            top: 320px;
+            z-index: 25;
+            transition: all 0.3s ease;
+        }
+        .beam-emitter {
+            left: 355px;
+            transform: translateZ(200px);
+        }
+        .beam-receiver {
+            left: 355px;
+            transform: translateZ(-200px);
+        }
+        .beam-line {
+            position: absolute;
+            width: 2px;
+            height: 400px;
+            background: rgba(231, 76, 60, 0.5);
+            top: 329px;
+            left: 364px;
+            transform: translateZ(0px) rotateY(90deg);
+            box-shadow: 0 0 10px rgba(231, 76, 60, 0.8);
+            z-index: 24;
+            transition: opacity 0.3s ease;
+        }
+        .beam-break.triggered {
+            background: #f39c12;
+            box-shadow: 0 0 15px #f39c12;
+        }
+        
+        /* Status Panel */
+        .status-panel {
+            position: absolute;
+            bottom: 150px;
+            left: 30px;
+            background: rgba(255,255,255,0.95);
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #2c3e50;
+            font-size: 0.85em;
+            z-index: 100;
+            min-width: 200px;
+        }
+        .status-item {
+            margin: 5px 0;
+            padding: 5px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .status-item.active {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #6c757d;
+        }
+        .status-item.active .status-dot {
+            background: #28a745;
+            box-shadow: 0 0 8px #28a745;
+        }
+        
+        .arrow-indicator {
+            position: absolute;
+            font-size: 3em;
+            z-index: 25;
+            opacity: 0;
+            transform: translateZ(200px);
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+        }
+        .arrow-indicator.show { opacity: 1; animation: pulse 0.8s infinite; }
+        .arrow-down-3d { top: 480px; left: 330px; }
+        @keyframes pulse {
+            0%, 100% { transform: translateZ(200px) scale(1); }
+            50% { transform: translateZ(200px) scale(1.2); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚪 Floor Rubber Flap - 3D View</h1>
+            <p class="subtitle">Chamber Entry Door (Between Mesh Cage & CO₂ Chamber)</p>
+        </header>
+        
+        <button class="nav-blueprint-btn" onclick="window.location.href='cane-toad-trap-viewer.html'">📐 View Technical Blueprint ←</button>
+        
+        <div class="controls-panel">
+            <div class="controls-row">
+                <button class="btn btn-animate" onclick="playAnimation()">▶ Play Animation</button>
+                <button class="btn" onclick="resetViewFunc()">🎯 Reset View</button>
+                <button class="btn btn-reset" onclick="resetAllFunc()">🔄 Reset All</button>
+            </div>
+            <div class="status" id="status">🕹️ Drag joystick (bottom left) to rotate • Click Play Animation!</div>
+        </div>
+        
+        <div class="scene-wrapper">
+            <div class="joystick-box">
+                <div class="joystick-label">🕹️ Drag to Rotate</div>
+                <div class="joystick" id="joystick">
+                    <div class="knob" id="knob"></div>
+                </div>
+            </div>
+            
+            <div class="scene-center">
+                <div class="scene" id="scene">
+                    <!-- Mesh Gate -->
+                    <div class="mesh-gate" id="meshGate"></div>
+                    
+                    <!-- Camera 1 (outside) -->
+                    <div class="camera camera-1" id="camera1">📹</div>
+                    
+                    <!-- Camera 2 (inside) -->
+                    <div class="camera camera-2" id="camera2">📹</div>
+                    
+                    <!-- Beam Break Sensor -->
+                    <div class="beam-emitter beam-break" id="beamEmitter"></div>
+                    <div class="beam-receiver beam-break" id="beamReceiver"></div>
+                    <div class="beam-line" id="beamLine"></div>
+                    
+                    <div class="cage-3d">
+                        <div class="upper-cage-3d">
+                            <div class="cage-face front-face"></div>
+                            <div class="cage-face back-face"></div>
+                            <div class="cage-face left-face"></div>
+                            <div class="cage-face right-face"></div>
+                            <div class="cage-face top-face"></div>
+                        </div>
+                        <div class="floor-3d">
+                            <div class="floor-opening"></div>
+                            <div class="hinge-3d"></div>
+                            <div class="rubber-flap-3d" id="flap"></div>
+                        </div>
+                        <div class="toad-3d" id="toad"></div>
+                        <div class="arrow-indicator arrow-down-3d" id="arrow">⬇</div>
+                        <div class="lower-chamber-3d">
+                            <div class="chamber-face chamber-front">
+                                <div class="chamber-label-3d">CO₂ CHAMBER</div>
+                            </div>
+                            <div class="chamber-face chamber-back"></div>
+                            <div class="chamber-face chamber-left"></div>
+                            <div class="chamber-face chamber-right"></div>
+                            <div class="chamber-face chamber-bottom"></div>
+                        </div>
+                        <div class="co2-canister" id="co2Canister"></div>
+                        <div class="gas-cloud" id="gasCloud"></div>
+                        <div class="disposal-bag" id="disposalBag"></div>
+                        <div class="heat-seal-mechanism" id="heatSealMechanism">
+                            <div class="heat-seal-title">IMPULSE HEAT-SEALING MECHANISM</div>
+                            <div class="seal-cross-section">
+                                <div class="seal-label label-heater">Heat Press</div>
+                                <div class="seal-label label-bag">Bag</div>
+                                <div class="seal-label label-seal" id="sealLabel">✓ SEALED</div>
+                                
+                                <div class="pressure-arrow top" id="arrowTop">↓</div>
+                                <div class="pressure-arrow bottom" id="arrowBottom">↑</div>
+                                
+                                <div class="sealing-arm top" id="armTop">
+                                    <div class="heating-element top" id="heaterTop"></div>
+                                </div>
+                                <div class="sealing-arm bottom" id="armBottom">
+                                    <div class="heating-element bottom" id="heaterBottom"></div>
+                                </div>
+                                
+                                <div class="bag-layer top" id="bagTop"></div>
+                                <div class="bag-layer bottom" id="bagBottom"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="status-panel" id="statusPanel">
+                <div style="font-weight:bold; margin-bottom:8px; border-bottom:2px solid #2c3e50; padding-bottom:5px;">System Status</div>
+                <div class="status-item" id="status-cam1">
+                    <span class="status-dot"></span>
+                    <span>CAM 1: Standby</span>
+                </div>
+                <div class="status-item" id="status-gate">
+                    <span class="status-dot"></span>
+                    <span>Gate: Closed</span>
+                </div>
+                <div class="status-item" id="status-beam">
+                    <span class="status-dot"></span>
+                    <span>Beam: Clear</span>
+                </div>
+                <div class="status-item" id="status-cam2">
+                    <span class="status-dot"></span>
+                    <span>CAM 2: Standby</span>
+                </div>
+                <div class="status-item" id="status-flap">
+                    <span class="status-dot"></span>
+                    <span>Flap: Closed</span>
+                </div>
+                <div class="status-item" id="status-co2">
+                    <span class="status-dot"></span>
+                    <span>CO₂: Standby</span>
+                </div>
+                <div class="status-item" id="status-disposal">
+                    <span class="status-dot"></span>
+                    <span>Disposal: Ready</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let rotX = -20, rotY = 25;
+        let dragging = false, centerX = 0, centerY = 0;
+        const maxDist = 37;
+        
+        const scene = document.getElementById('scene');
+        const joystick = document.getElementById('joystick');
+        const knob = document.getElementById('knob');
+        const toad = document.getElementById('toad');
+        const flap = document.getElementById('flap');
+        const arrow = document.getElementById('arrow');
+        const status = document.getElementById('status');
+        const meshGate = document.getElementById('meshGate');
+        const camera1 = document.getElementById('camera1');
+        const camera2 = document.getElementById('camera2');
+        const beamEmitter = document.getElementById('beamEmitter');
+        const beamReceiver = document.getElementById('beamReceiver');
+        const beamLine = document.getElementById('beamLine');
+        const co2Canister = document.getElementById('co2Canister');
+        const gasCloud = document.getElementById('gasCloud');
+        const disposalBag = document.getElementById('disposalBag');
+        const heatSealMechanism = document.getElementById('heatSealMechanism');
+        const armTop = document.getElementById('armTop');
+        const armBottom = document.getElementById('armBottom');
+        const heaterTop = document.getElementById('heaterTop');
+        const heaterBottom = document.getElementById('heaterBottom');
+        const bagTop = document.getElementById('bagTop');
+        const bagBottom = document.getElementById('bagBottom');
+        const arrowTop = document.getElementById('arrowTop');
+        const arrowBottom = document.getElementById('arrowBottom');
+        const sealLabel = document.getElementById('sealLabel');
+        
+        function update() {
+            scene.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg) scale(0.75)`;
+        }
+        
+        function getCenter() {
+            const r = joystick.getBoundingClientRect();
+            centerX = r.left + r.width / 2;
+            centerY = r.top + r.height / 2;
+        }
+        
+        knob.addEventListener('mousedown', (e) => {
+            dragging = true;
+            getCenter();
+            e.preventDefault();
+        });
+        
+        document.addEventListener('mousemove', (e) => {
+            if (!dragging) return;
+            let dx = e.clientX - centerX;
+            let dy = e.clientY - centerY;
+            let dist = Math.sqrt(dx*dx + dy*dy);
+            if (dist > maxDist) {
+                let angle = Math.atan2(dy, dx);
+                dx = Math.cos(angle) * maxDist;
+                dy = Math.sin(angle) * maxDist;
+            }
+            knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+            rotY = 25 + (dx / maxDist) * 70;
+            rotX = -20 - (dy / maxDist) * 70;
+            update();
+        });
+        
+        document.addEventListener('mouseup', () => {
+            if (dragging) {
+                dragging = false;
+                knob.style.transition = 'transform 0.3s ease';
+                knob.style.transform = 'translate(-50%, -50%)';
+                setTimeout(() => knob.style.transition = '', 300);
+            }
+        });
+        
+        window.addEventListener('resize', getCenter);
+        
+        function resetViewFunc() {
+            rotX = -20;
+            rotY = 25;
+            update();
+            knob.style.transition = 'transform 0.3s ease';
+            knob.style.transform = 'translate(-50%, -50%)';
+            setTimeout(() => knob.style.transition = '', 300);
+        }
+        
+        function updateStatus(id, text, active) {
+            const statusItem = document.getElementById(id);
+            const textSpan = statusItem.querySelector('span:last-child');
+            textSpan.textContent = text;
+            if (active) {
+                statusItem.classList.add('active');
+            } else {
+                statusItem.classList.remove('active');
+            }
+        }
+        
+        async function playAnimation() {
+            resetAllFunc();
+            await sleep(500);
+            
+            // Step 1: Toad outside cage
+            status.textContent = 'Step 1: Cane toad approaching trap...';
+            await sleep(1000);
+            
+            // Step 2: CAM 1 detects toad
+            status.textContent = 'Step 2: CAM 1 detects toad!';
+            updateStatus('status-cam1', 'CAM 1: Toad Detected!', true);
+            camera1.classList.add('active');
+            await sleep(1500);
+            
+            // Step 3: Mesh gate opens (relay activated)
+            status.textContent = 'Step 3: Mesh gate opening via relay...';
+            updateStatus('status-gate', 'Gate: Opening...', true);
+            meshGate.classList.add('open');
+            await sleep(1000);
+            updateStatus('status-gate', 'Gate: Open', true);
+            await sleep(500);
+            
+            // Step 4: Toad enters cage
+            status.textContent = 'Step 4: Toad entering cage...';
+            toad.style.transition = 'all 2.5s ease';
+            toad.style.left = '350px';
+            toad.style.transform = 'translateZ(150px)';
+            await sleep(1500);
+            
+            // Step 5: Beam break triggered (toad is now inside)
+            status.textContent = 'Step 5: Beam broken - toad inside!';
+            updateStatus('status-beam', 'Beam: BROKEN!', true);
+            beamEmitter.classList.add('triggered');
+            beamReceiver.classList.add('triggered');
+            beamLine.style.opacity = '0';
+            await sleep(500);
+            
+            // Step 6: Mesh gate closes immediately (one-way door)
+            status.textContent = 'Step 6: One-way gate closing...';
+            updateStatus('status-gate', 'Gate: Closing...', true);
+            meshGate.classList.remove('open');
+            await sleep(1000);
+            updateStatus('status-gate', 'Gate: Closed', false);
+            updateStatus('status-cam1', 'CAM 1: Standby', false);
+            camera1.classList.remove('active');
+            await sleep(500);
+            
+            // Step 7: CAM 2 activates to confirm species
+            status.textContent = 'Step 7: CAM 2 confirming species...';
+            updateStatus('status-cam2', 'CAM 2: Scanning...', true);
+            camera2.classList.add('active');
+            await sleep(1500);
+            
+            // Step 8: CAM 2 confirms it's a cane toad
+            status.textContent = 'Step 8: Confirmed - Cane Toad!';
+            updateStatus('status-cam2', 'CAM 2: Cane Toad Confirmed!', true);
+            await sleep(1200);
+            
+            // Step 9: Rubber flap opens
+            status.textContent = 'Step 9: Rubber flap opening...';
+            updateStatus('status-flap', 'Flap: Opening...', true);
+            flap.classList.add('open');
+            await sleep(800);
+            
+            // Step 10: Toad walks onto flap
+            status.textContent = 'Step 10: Toad entering flap...';
+            arrow.classList.add('show');
+            toad.classList.add('on-flap');
+            toad.style.transition = 'all 1.5s ease';
+            await sleep(1500);
+            
+            // Step 11: Toad falls through
+            status.textContent = 'Step 11: Toad falling into CO₂ chamber...';
+            toad.classList.remove('on-flap');
+            toad.classList.add('falling');
+            await sleep(1200);
+            arrow.classList.remove('show');
+            
+            // Step 12: Rubber flap closes
+            status.textContent = 'Step 12: Rubber flap closing...';
+            updateStatus('status-flap', 'Flap: Closing...', true);
+            flap.classList.remove('open');
+            await sleep(800);
+            updateStatus('status-flap', 'Flap: Closed', false);
+            await sleep(500);
+            
+            // Step 13: CO2 release for euthanization
+            status.textContent = 'Step 13: Releasing CO₂ gas...';
+            updateStatus('status-co2', 'CO₂: Releasing Gas', true);
+            co2Canister.classList.add('active');
+            gasCloud.classList.add('active');
+            await sleep(3000);
+            
+            // Step 14: Euthanization complete
+            status.textContent = 'Step 14: Euthanization complete...';
+            gasCloud.classList.remove('active');
+            co2Canister.classList.remove('active');
+            updateStatus('status-co2', 'CO₂: Complete', false);
+            await sleep(1000);
+            
+            // Step 15: Automatic disposal system activates
+            status.textContent = 'Step 15: Auto-disposal system activating...';
+            updateStatus('status-disposal', 'Disposal: Sealing', true);
+            disposalBag.classList.add('sealing');
+            await sleep(1000);
+            
+            // Step 16: Show technical heat-sealing mechanism
+            status.textContent = 'Step 16: Heat-sealing mechanism engaged...';
+            heatSealMechanism.classList.add('active');
+            await sleep(800);
+            
+            // Step 17: Arms move together to compress
+            status.textContent = 'Step 17: Compression arms closing...';
+            arrowTop.classList.add('show');
+            arrowBottom.classList.add('show');
+            armTop.classList.add('pressing');
+            armBottom.classList.add('pressing');
+            bagTop.classList.add('compressed');
+            bagBottom.classList.add('compressed');
+            await sleep(1200);
+            
+            // Step 18: Heating elements activate while pressed
+            status.textContent = 'Step 18: Heating elements activated - sealing...';
+            heaterTop.classList.add('heating');
+            heaterBottom.classList.add('heating');
+            await sleep(2500);
+            
+            // Step 19: Seal complete - arms separate
+            status.textContent = 'Step 19: Seal complete - arms retracting...';
+            heaterTop.classList.remove('heating');
+            heaterBottom.classList.remove('heating');
+            bagTop.classList.add('sealed');
+            bagBottom.style.display = 'none';
+            sealLabel.classList.add('show');
+            await sleep(800);
+            
+            armTop.classList.remove('pressing');
+            armBottom.classList.remove('pressing');
+            arrowTop.classList.remove('show');
+            arrowBottom.classList.remove('show');
+            await sleep(1000);
+            
+            // Step 19: Close mechanism view
+            heatSealMechanism.classList.remove('active');
+            toad.classList.remove('falling');
+            toad.classList.add('disposed');
+            disposalBag.classList.remove('sealing');
+            disposalBag.classList.add('sealed');
+            await sleep(1000);
+            updateStatus('status-disposal', 'Disposal: Sealed', false);
+            
+            // Step 20: System reset - ready for next cycle
+            status.textContent = 'Step 20: System resetting...';;
+            updateStatus('status-cam2', 'CAM 2: Standby', false);
+            camera2.classList.remove('active');
+            updateStatus('status-beam', 'Beam: Clear', false);
+            beamEmitter.classList.remove('triggered');
+            beamReceiver.classList.remove('triggered');
+            beamLine.style.opacity = '1';
+            await sleep(1000);
+            
+            // Ready for next cycle
+            status.textContent = '✅ System ready! Auto-cycle complete.';
+            updateStatus('status-cam1', 'CAM 1: Ready', false);
+        }
+        
+        function resetAllFunc() {
+            toad.classList.remove('on-flap', 'falling', 'disposed');
+            toad.style.left = '';
+            toad.style.transition = '';
+            flap.classList.remove('open');
+            arrow.classList.remove('show');
+            meshGate.classList.remove('open');
+            camera1.classList.remove('active');
+            camera2.classList.remove('active');
+            beamEmitter.classList.remove('triggered');
+            beamReceiver.classList.remove('triggered');
+            beamLine.style.opacity = '1';
+            co2Canister.classList.remove('active');
+            gasCloud.classList.remove('active');
+            disposalBag.classList.remove('sealing', 'sealed');
+            heatSealMechanism.classList.remove('active');
+            armTop.classList.remove('pressing');
+            armBottom.classList.remove('pressing');
+            heaterTop.classList.remove('heating');
+            heaterBottom.classList.remove('heating');
+            bagTop.classList.remove('sealed', 'compressed');
+            bagBottom.classList.remove('compressed');
+            bagBottom.style.display = '';
+            arrowTop.classList.remove('show');
+            arrowBottom.classList.remove('show');
+            sealLabel.classList.remove('show');
+            
+            updateStatus('status-cam1', 'CAM 1: Standby', false);
+            updateStatus('status-gate', 'Gate: Closed', false);
+            updateStatus('status-beam', 'Beam: Clear', false);
+            updateStatus('status-cam2', 'CAM 2: Standby', false);
+            updateStatus('status-flap', 'Flap: Closed', false);
+            updateStatus('status-co2', 'CO₂: Standby', false);
+            updateStatus('status-disposal', 'Disposal: Ready', false);
+            
+            status.textContent = '🕹️ Drag joystick to rotate • Click Play Animation!';
+            resetViewFunc();
+        }
+        
+        function sleep(ms) {
+            return new Promise(r => setTimeout(r, ms));
+        }
+        
+        setTimeout(getCenter, 100);
+        update();
+    </script>
+</body>
+</html>
