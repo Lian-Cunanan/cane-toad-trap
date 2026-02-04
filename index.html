@@ -60,6 +60,24 @@
         .view-btn.active {
             background: #f5576c;
         }
+        .overlay-toggle {
+            width: 100%;
+            padding: 12px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            transition: background 0.3s;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+        .overlay-toggle:hover { background: #059669; }
+        .overlay-toggle.active {
+            background: #dc2626;
+        }
         .nav-3d-btn {
             width: 100%;
             padding: 10px;
@@ -160,6 +178,10 @@
         </header>
         
         <button class="nav-3d-btn" onclick="window.location.href='rubber-flap-3d-joystick.html'">🎮 View 3D Interactive Animation →</button>
+        
+        <button class="overlay-toggle" onclick="toggleOverlay()">
+            <span id="overlay-btn-text">⚡ Show Electronics & Sensors</span>
+        </button>
         
         <div class="controls">
             <button class="view-btn active" onclick="changeView('front')">Front View</button>
@@ -435,6 +457,25 @@
     <script>
         const svg = document.getElementById('svg');
         const NS = 'http://www.w3.org/2000/svg';
+        let showOverlay = false;
+        let currentView = 'front';
+        
+        function toggleOverlay() {
+            showOverlay = !showOverlay;
+            const btn = document.querySelector('.overlay-toggle');
+            const btnText = document.getElementById('overlay-btn-text');
+            
+            if (showOverlay) {
+                btn.classList.add('active');
+                btnText.textContent = '🏗️ Show Trap Structure';
+            } else {
+                btn.classList.remove('active');
+                btnText.textContent = '⚡ Show Electronics & Sensors';
+            }
+            
+            // Redraw current view
+            changeView(currentView);
+        }
         
         function clear() {
             svg.innerHTML = '';
@@ -490,76 +531,277 @@
         function drawFront() {
             clear();
             
-            // Frame
-            rect(50, 50, 500, 400, 'none', '#2c3e50', 3);
-            
-            // Upper cage
-            rect(50, 50, 500, 285, '#e8f4f8', '#2c3e50', 2);
-            text(300, 180, 'WIRE MESH CAGE', 16, '#2c3e50', true);
-            
-            // Mesh pattern
-            for(let i = 0; i < 10; i++) {
-                line(50 + i * 55, 50, 50 + i * 55, 335, '#2c3e50', 0.5, 0.3);
+            if (!showOverlay) {
+                // Original trap structure
+                // Frame
+                rect(50, 50, 500, 400, 'none', '#2c3e50', 3);
+                
+                // Upper cage
+                rect(50, 50, 500, 285, '#e8f4f8', '#2c3e50', 2);
+                text(300, 180, 'WIRE MESH CAGE', 16, '#2c3e50', true);
+                
+                // Mesh pattern
+                for(let i = 0; i < 10; i++) {
+                    line(50 + i * 55, 50, 50 + i * 55, 335, '#2c3e50', 0.5, 0.3);
+                }
+                for(let i = 0; i < 6; i++) {
+                    line(50, 50 + i * 47, 550, 50 + i * 47, '#2c3e50', 0.5, 0.3);
+                }
+                
+                // One-way mesh gate (centered bottom - where toads enter)
+                rect(260, 250, 80, 80, '#f0f8ff', '#667eea', 3);
+                for(let i = 1; i < 5; i++) {
+                    line(260, 250 + i * 16, 340, 250 + i * 16, '#667eea', 1, 0.5);
+                    line(260 + i * 16, 250, 260 + i * 16, 330, '#667eea', 1, 0.5);
+                }
+                // Arrow showing entry direction
+                const arr = document.createElementNS(NS, 'path');
+                arr.setAttribute('d', 'M 300 240 L 300 250 M 295 246 L 300 250 L 305 246');
+                arr.setAttribute('stroke', '#f5576c');
+                arr.setAttribute('stroke-width', '2');
+                arr.setAttribute('fill', 'none');
+                svg.appendChild(arr);
+                text(300, 228, 'ONE-WAY MESH GATE', 10, '#667eea', true);
+                text(300, 218, '(Ground Level Entry)', 9, '#6c757d');
+                
+                // Divider
+                line(50, 335, 550, 335, '#f5576c', 4);
+                
+                // Lower chamber
+                rect(50, 335, 500, 115, '#ffe8e8', '#2c3e50', 2);
+                text(300, 390, 'CO₂ CHAMBER', 16, '#d63031', true);
+                
+                // Gas inlet
+                const c1 = document.createElementNS(NS, 'circle');
+                c1.setAttribute('cx', 480);
+                c1.setAttribute('cy', 390);
+                c1.setAttribute('r', 8);
+                c1.setAttribute('fill', '#2c3e50');
+                svg.appendChild(c1);
+                
+                const c2 = document.createElementNS(NS, 'circle');
+                c2.setAttribute('cx', 480);
+                c2.setAttribute('cy', 390);
+                c2.setAttribute('r', 4);
+                c2.setAttribute('fill', '#667eea');
+                svg.appendChild(c2);
+                
+                text(460, 418, 'Gas Inlet', 10, '#2c3e50');
+                
+                // Dimensions
+                line(50, 470, 550, 470, '#667eea', 2);
+                text(300, 490, '80 cm', 14, '#667eea', true);
+                
+                line(30, 50, 30, 450, '#667eea', 2);
+                const t = document.createElementNS(NS, 'text');
+                t.setAttribute('x', 15);
+                t.setAttribute('y', 250);
+                t.setAttribute('text-anchor', 'middle');
+                t.setAttribute('fill', '#667eea');
+                t.setAttribute('font-size', 14);
+                t.setAttribute('font-weight', 'bold');
+                t.setAttribute('transform', 'rotate(-90 15 250)');
+                t.textContent = '70 cm';
+                svg.appendChild(t);
+            } else {
+                // ELECTRONICS OVERLAY
+                // Background frame
+                rect(50, 50, 500, 400, 'none', '#6366f1', 3);
+                
+                // Solar Panel (on roof)
+                rect(150, 30, 300, 30, '#1e3a8a', '#3b82f6', 3);
+                // Solar cells pattern
+                for(let i = 0; i < 5; i++) {
+                    for(let j = 0; j < 3; j++) {
+                        rect(160 + i * 55, 35 + j * 8, 50, 6, '#3b82f6', '#1e40af', 1);
+                    }
+                }
+                text(300, 52, '☀️ SOLAR PANEL (20-50W)', 11, 'white', true);
+                
+                // Raspberry Pi ESP32 + Power Supply (below solar panel)
+                rect(200, 70, 200, 50, '#059669', '#10b981', 3);
+                rect(210, 80, 80, 30, '#1f2937', '#374151', 2);
+                text(250, 98, 'Pi ESP32', 9, '#10b981', true);
+                rect(310, 80, 80, 30, '#7c2d12', '#ea580c', 2);
+                text(350, 98, 'Power', 9, '#fb923c', true);
+                text(300, 140, '🖥️ Raspberry Pi ESP32 + Power Supply', 10, '#10b981', true);
+                text(300, 152, '(WiFi Controller & Battery Bank)', 9, '#6ee7b7');
+                
+                // UV Light (center)
+                const uvLight = document.createElementNS(NS, 'circle');
+                uvLight.setAttribute('cx', 300);
+                uvLight.setAttribute('cy', 180);
+                uvLight.setAttribute('r', 25);
+                uvLight.setAttribute('fill', '#7c3aed');
+                uvLight.setAttribute('stroke', '#a78bfa');
+                uvLight.setAttribute('stroke-width', 3);
+                svg.appendChild(uvLight);
+                // Light rays
+                for(let i = 0; i < 12; i++) {
+                    const angle = (i * Math.PI) / 6;
+                    line(300 + Math.cos(angle) * 25, 180 + Math.sin(angle) * 25, 
+                         300 + Math.cos(angle) * 40, 180 + Math.sin(angle) * 40, 
+                         '#a78bfa', 2);
+                }
+                text(300, 220, '💡 UV LIGHT', 10, '#a78bfa', true);
+                text(300, 232, '(Insect Attraction)', 9, '#c4b5fd');
+                
+                // CAM 1 (Outside - before entry)
+                rect(180, 260, 35, 45, '#dc2626', '#ef4444', 3);
+                rect(185, 270, 25, 15, '#1e40af', '#3b82f6', 2);
+                const lens1 = document.createElementNS(NS, 'circle');
+                lens1.setAttribute('cx', 197);
+                lens1.setAttribute('cy', 277);
+                lens1.setAttribute('r', 6);
+                lens1.setAttribute('fill', '#1e293b');
+                lens1.setAttribute('stroke', '#64748b');
+                lens1.setAttribute('stroke-width', 1);
+                svg.appendChild(lens1);
+                text(197, 296, 'CAM 1', 9, 'white', true);
+                text(197, 318, '(Outside)', 8, '#fca5a5');
+                
+                // Beam line between cameras
+                line(215, 280, 325, 280, '#fbbf24', 3, 0.7);
+                for(let i = 0; i < 5; i++) {
+                    const beamCirc = document.createElementNS(NS, 'circle');
+                    beamCirc.setAttribute('cx', 225 + i * 20);
+                    beamCirc.setAttribute('cy', 280);
+                    beamCirc.setAttribute('r', 3);
+                    beamCirc.setAttribute('fill', '#fbbf24');
+                    beamCirc.setAttribute('opacity', 0.8);
+                    svg.appendChild(beamCirc);
+                }
+                
+                // CAM 2 (Inside - after entry)
+                rect(325, 260, 35, 45, '#dc2626', '#ef4444', 3);
+                rect(330, 270, 25, 15, '#1e40af', '#3b82f6', 2);
+                const lens2 = document.createElementNS(NS, 'circle');
+                lens2.setAttribute('cx', 342);
+                lens2.setAttribute('cy', 277);
+                lens2.setAttribute('r', 6);
+                lens2.setAttribute('fill', '#1e293b');
+                lens2.setAttribute('stroke', '#64748b');
+                lens2.setAttribute('stroke-width', 1);
+                svg.appendChild(lens2);
+                text(342, 296, 'CAM 2', 9, 'white', true);
+                text(342, 318, '(Inside)', 8, '#fca5a5');
+                
+                text(270, 340, '📷 Beam Break Sensor (Relay Switch)', 10, '#ef4444', true);
+                
+                // Speaker Module
+                rect(400, 240, 60, 50, '#0891b2', '#06b6d4', 3);
+                // Speaker cone
+                const cone = document.createElementNS(NS, 'circle');
+                cone.setAttribute('cx', 430);
+                cone.setAttribute('cy', 265);
+                cone.setAttribute('r', 15);
+                cone.setAttribute('fill', '#1e293b');
+                cone.setAttribute('stroke', '#475569');
+                cone.setAttribute('stroke-width', 2);
+                svg.appendChild(cone);
+                const cone2 = document.createElementNS(NS, 'circle');
+                cone2.setAttribute('cx', 430);
+                cone2.setAttribute('cy', 265);
+                cone2.setAttribute('r', 8);
+                cone2.setAttribute('fill', '#334155');
+                svg.appendChild(cone2);
+                // Sound waves
+                for(let i = 1; i <= 3; i++) {
+                    const wave = document.createElementNS(NS, 'path');
+                    wave.setAttribute('d', `M ${445 + i * 8} ${265 - i * 6} Q ${450 + i * 8} ${265} ${445 + i * 8} ${265 + i * 6}`);
+                    wave.setAttribute('stroke', '#67e8f9');
+                    wave.setAttribute('stroke-width', 2);
+                    wave.setAttribute('fill', 'none');
+                    svg.appendChild(wave);
+                }
+                text(430, 302, '🔊 SPEAKER', 9, '#67e8f9', true);
+                
+                // CO₂ Canister OUTSIDE the trap (far left)
+                rect(560, 180, 35, 100, '#4b5563', '#6b7280', 3);
+                // Valve on top
+                rect(567, 165, 21, 20, '#dc2626', '#ef4444', 3);
+                text(577, 177, 'VALVE', 7, 'white', true);
+                // Canister details
+                for(let i = 0; i < 5; i++) {
+                    line(563, 190 + i * 18, 592, 190 + i * 18, '#9ca3af', 1);
+                }
+                text(577, 225, 'CO₂', 11, '#e5e7eb', true);
+                text(577, 240, '5kg', 9, '#d1d5db');
+                text(577, 290, '🧊 Canister', 8, '#d1d5db');
+                text(577, 300, '+ Solenoid', 8, '#d1d5db');
+                text(577, 310, '(OUTSIDE)', 7, '#fca5a5', true);
+                
+                // Gas tube connecting canister to chamber
+                const tube = document.createElementNS(NS, 'path');
+                tube.setAttribute('d', 'M 567 185 Q 520 185 520 360 L 520 370');
+                tube.setAttribute('stroke', '#64748b');
+                tube.setAttribute('stroke-width', 4);
+                tube.setAttribute('fill', 'none');
+                svg.appendChild(tube);
+                // Tube highlight
+                const tubeHighlight = document.createElementNS(NS, 'path');
+                tubeHighlight.setAttribute('d', 'M 567 185 Q 520 185 520 360 L 520 370');
+                tubeHighlight.setAttribute('stroke', '#94a3b8');
+                tubeHighlight.setAttribute('stroke-width', 2);
+                tubeHighlight.setAttribute('fill', 'none');
+                svg.appendChild(tubeHighlight);
+                // Gas flow arrows
+                for(let i = 0; i < 3; i++) {
+                    const arrow = document.createElementNS(NS, 'path');
+                    arrow.setAttribute('d', `M ${545 - i * 10} ${220 + i * 40} L ${543 - i * 10} ${225 + i * 40} M ${545 - i * 10} ${220 + i * 40} L ${547 - i * 10} ${225 + i * 40}`);
+                    arrow.setAttribute('stroke', '#06b6d4');
+                    arrow.setAttribute('stroke-width', 2);
+                    svg.appendChild(arrow);
+                }
+                text(540, 265, 'GAS', 8, '#06b6d4', true);
+                text(540, 275, 'TUBE', 8, '#06b6d4', true);
+                
+                // Automatic Heat-Sealing Trash Bin inside chamber
+                rect(100, 360, 80, 60, '#78350f', '#92400e', 3);
+                // Heat sealing bar (top)
+                rect(105, 355, 70, 10, '#dc2626', '#ef4444', 3);
+                // Heat indicator lines
+                for(let i = 0; i < 4; i++) {
+                    line(115 + i * 15, 352, 115 + i * 15, 355, '#fbbf24', 2);
+                }
+                // Trash bin details
+                rect(110, 370, 60, 40, '#1e293b', '#334155', 2);
+                text(140, 392, '🗑️', 14);
+                text(140, 405, 'HEAT', 8, '#fbbf24', true);
+                text(140, 413, 'SEAL', 8, '#fbbf24', true);
+                text(140, 430, '🔥 Impulse', 7, '#f97316');
+                text(140, 438, 'Sealer', 7, '#f97316');
+                
+                // Power Supply inside chamber (bottom right for solenoid)
+                rect(480, 390, 60, 50, '#7c2d12', '#ea580c', 3);
+                rect(485, 395, 50, 30, '#1e293b', '#475569', 2);
+                // Power symbol
+                const bolt = document.createElementNS(NS, 'path');
+                bolt.setAttribute('d', 'M 510 402 L 506 410 L 512 410 L 508 418 M 510 402 L 514 410 L 508 410 L 512 418');
+                bolt.setAttribute('stroke', '#fbbf24');
+                bolt.setAttribute('stroke-width', 2);
+                bolt.setAttribute('fill', 'none');
+                svg.appendChild(bolt);
+                // Charger port
+                rect(505, 428, 20, 6, '#1e3a8a', '#3b82f6', 1);
+                text(515, 434, '⚡', 8, '#60a5fa');
+                text(510, 452, '⚡ Power', 7, '#fb923c', true);
+                text(510, 460, '(Solenoid)', 7, '#fdba74');
+                
+                // Wiring connections
+                line(300, 120, 300, 150, '#fbbf24', 2);
+                line(300, 150, 300, 160, '#fbbf24', 2);
+                line(300, 150, 197, 240, '#fbbf24', 2);
+                line(300, 150, 342, 240, '#fbbf24', 2);
+                line(300, 150, 430, 230, '#fbbf24', 2);
+                // Connection to solenoid power supply
+                line(577, 165, 577, 145, '#fbbf24', 2);
+                line(577, 145, 510, 145, '#fbbf24', 2);
+                line(510, 145, 510, 390, '#fbbf24', 2);
+                
+                text(300, 380, '⚡ ELECTRONICS & SENSORS OVERLAY', 14, '#6366f1', true);
+                text(300, 398, 'All components shown with power connections', 11, '#818cf8');
             }
-            for(let i = 0; i < 6; i++) {
-                line(50, 50 + i * 47, 550, 50 + i * 47, '#2c3e50', 0.5, 0.3);
-            }
-            
-            // One-way mesh gate (centered bottom - where toads enter)
-            rect(260, 250, 80, 80, '#f0f8ff', '#667eea', 3);
-            for(let i = 1; i < 5; i++) {
-                line(260, 250 + i * 16, 340, 250 + i * 16, '#667eea', 1, 0.5);
-                line(260 + i * 16, 250, 260 + i * 16, 330, '#667eea', 1, 0.5);
-            }
-            // Arrow showing entry direction
-            const arr = document.createElementNS(NS, 'path');
-            arr.setAttribute('d', 'M 300 240 L 300 250 M 295 246 L 300 250 L 305 246');
-            arr.setAttribute('stroke', '#f5576c');
-            arr.setAttribute('stroke-width', '2');
-            arr.setAttribute('fill', 'none');
-            svg.appendChild(arr);
-            text(300, 228, 'ONE-WAY MESH GATE', 10, '#667eea', true);
-            text(300, 218, '(Ground Level Entry)', 9, '#6c757d');
-            
-            // Divider
-            line(50, 335, 550, 335, '#f5576c', 4);
-            
-            // Lower chamber
-            rect(50, 335, 500, 115, '#ffe8e8', '#2c3e50', 2);
-            text(300, 390, 'CO₂ CHAMBER', 16, '#d63031', true);
-            
-            // Gas inlet
-            const c1 = document.createElementNS(NS, 'circle');
-            c1.setAttribute('cx', 480);
-            c1.setAttribute('cy', 390);
-            c1.setAttribute('r', 8);
-            c1.setAttribute('fill', '#2c3e50');
-            svg.appendChild(c1);
-            
-            const c2 = document.createElementNS(NS, 'circle');
-            c2.setAttribute('cx', 480);
-            c2.setAttribute('cy', 390);
-            c2.setAttribute('r', 4);
-            c2.setAttribute('fill', '#667eea');
-            svg.appendChild(c2);
-            
-            text(460, 418, 'Gas Inlet', 10, '#2c3e50');
-            
-            // Dimensions
-            line(50, 470, 550, 470, '#667eea', 2);
-            text(300, 490, '80 cm', 14, '#667eea', true);
-            
-            line(30, 50, 30, 450, '#667eea', 2);
-            const t = document.createElementNS(NS, 'text');
-            t.setAttribute('x', 15);
-            t.setAttribute('y', 250);
-            t.setAttribute('text-anchor', 'middle');
-            t.setAttribute('fill', '#667eea');
-            t.setAttribute('font-size', 14);
-            t.setAttribute('font-weight', 'bold');
-            t.setAttribute('transform', 'rotate(-90 15 250)');
-            t.textContent = '70 cm';
-            svg.appendChild(t);
         }
         
         function drawSide() {
@@ -760,6 +1002,7 @@
         }
         
         function changeView(view) {
+            currentView = view;
             document.querySelectorAll('.view-btn').forEach(btn => {
                 btn.classList.remove('active');
             });
